@@ -129,11 +129,2036 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#667085;ba
 .vres{margin-top:16px}.vbig{display:grid;grid-template-columns:1fr auto;gap:10px}.vbig input{padding:18px;font-size:1.4em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:2px solid #cfd4dc;border-radius:14px}
 .guide{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.guide div{background:#fff8ef;border-radius:12px;padding:12px;font-weight:600}
 /* clock */
-.clock{position:fixed;left:16px;bottom:16px;z-index:60;background:#111827;color:white;border-radius:16px;padding:12px 14px;width:236px;box-shadow:var(--shadow)}
-.clock-h{display:flex;justify-content:space-between;align-items:center}.clock-t{font-size:30px;font-weight:800;margin:2px 0}.clock-sub{font-size:11px;color:#9ca3af;margin-bottom:8px}
-.clock-b{display:flex;gap:6px;flex-wrap:wrap}.clock-b .soft{padding:6px 10px;font-size:12px}.clock-set{display:grid;grid-template-columns:1fr auto;gap:6px;margin-top:8px}.clock-set input{min-width:0;border:1px solid #374151;background:#1f2937;color:white;border-radius:8px;padding:7px 8px}.clock-presets{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.clock-presets button{border:1px solid #374151;background:#1f2937;color:#e5e7eb;border-radius:8px;padding:5px 7px;font-size:11px;cursor:pointer}
-.clock .linkbtn{color:#fca5a5;font-size:12px;margin-top:6px}
+
+/* =====================================
+   FLOATING CLOCK - MOVABLE WIDGET
+   ===================================== */
+
+#clock {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 110;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+}
+
+.clock {
+  position: relative;
+  width: 236px;
+  max-width: calc(100vw - 24px);
+  background: #111827;
+  color: white;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+
+.clock-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.clock-h:active {
+  cursor: grabbing;
+}
+
+.clock-t {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 2px 0;
+}
+
+.clock-sub {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-bottom: 8px;
+}
+
+.clock-b {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.clock-b .soft {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.clock-set {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.clock-set input {
+  min-width: 0;
+  border: 1px solid #374151;
+  background: #1f2937;
+  color: white;
+  border-radius: 8px;
+  padding: 7px 8px;
+}
+
+.clock-presets {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+
+.clock-presets button {
+  border: 1px solid #374151;
+  background: #1f2937;
+  color: #e5e7eb;
+  border-radius: 8px;
+  padding: 5px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.clock .linkbtn {
+  color: #fca5a5;
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.clock-mini {
+  position: relative;
+  border: 0;
+  background: #111827;
+  color: white;
+  border-radius: 999px;
+  padding: 10px 14px;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.clock-mini:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 700px) {
+  #clock {
+    max-width: calc(100vw - 16px);
+  }
+
+  .clock {
+    width: 220px;
+  }
+}
+
 .clock-mini{position:fixed;left:16px;bottom:16px;z-index:60;border:0;background:#111827;color:white;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:var(--shadow)}
 .toast{position:fixed;right:20px;top:84px;background:#111827;color:white;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:120;max-width:360px}
 @media(max-width:1000px){.hero,.cta,.auth-shell,.explore-grid{grid-template-columns:1fr}.mapcard{position:static}.steps4,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.app-shell{grid-template-columns:78px minmax(0,1fr)}.sidebar-title,.sidebar .label,.sidebar-footer{display:none}.side-nav button{justify-content:center}.searchbar{grid-template-columns:1fr}.hero{padding:30px}.hero h1{font-size:36px}}
 @media(max-width:700px){.topbar,.wrap,.content{padding-left:16px;padding-right:16px}.g2,.g3,.g4,.g5,.steps4,.formgrid,.guide{grid-template-columns:1fr}.app-shell{display:block}.sidebar{position:static;height:auto;padding:8px 12px;overflow:auto}.side-nav{display:flex}.side-nav button{width:auto;white-space:nowrap}.voucher-card{grid-template-columns:1fr}.herosearch{grid-template-columns:1fr}.vbig{grid-template-columns:1fr}.clock{width:200px}}
+
+
+/* Mobile bottom navigation */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80;
+
+    display: flex;
+    justify-content: space-around;
+    align-items: stretch;
+    gap: 4px;
+
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, .08);
+  }
+
+  .mobile-bottom-nav button {
+    flex: 1;
+    min-width: 0;
+    min-height: 52px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .mobile-bottom-nav button > span:first-child {
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  .mobile-bottom-nav button.active {
+    background: #fce7eb;
+    color: var(--red);
+  }
+
+  .content {
+    padding-bottom: 90px;
+  }
+}
+
+
+
+/* LANDING NAVBAR - MOBILE LAYOUT */
+@media (max-width: 700px) {
+
+  /* Struktur utama navbar */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    min-height: auto;
+    flex-wrap: nowrap;
+  }
+
+  /* Logo di kiri atas */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) .brand {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  /* Tombol Masuk di kanan atas */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) .top-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    justify-self: end;
+    margin: 0;
+  }
+
+  /* Navigasi di baris kedua */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) .topnav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    flex-wrap: nowrap;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Ukuran tombol navigasi */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) .topnav button {
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    text-align: center;
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+
+  /* Ukuran tombol Masuk */
+  .topbar:has(.topnav[aria-label="Navigasi utama"]) .top-actions .primary {
+    white-space: nowrap;
+    padding: 9px 14px;
+    min-height: 36px;
+    font-size: 13px;
+  }
+}
+
+/* Landing hero - compact mobile layout */
+@media (max-width: 700px) {
+
+  .hero {
+    padding: 20px;
+    gap: 14px;
+    border-radius: 20px;
+  }
+
+  .hero h1 {
+    font-size: 30px;
+    line-height: 1.05;
+    margin-bottom: 8px;
+  }
+
+  .hero p {
+    font-size: 14px;
+    line-height: 1.45;
+    margin-bottom: 0;
+  }
+
+  .herosearch {
+    margin-top: 14px;
+    padding: 6px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .herosearch input,
+  .herosearch select {
+    min-height: 40px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+
+  .herosearch button {
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .herostats {
+    gap: 8px;
+    align-content: start;
+  }
+
+  .hstat {
+    padding: 11px;
+    border-radius: 13px;
+  }
+
+  .hstat b {
+    font-size: 24px;
+    margin-bottom: 2px;
+  }
+
+  .hstat span {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+
+/* Cara Kerja - compact mobile layout */
+@media (max-width: 700px) {
+
+  .section#cara .steps4 {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .section#cara .stepcard {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .section#cara .stepcard .n {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .section#cara .stepcard strong {
+    display: block;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .section#cara .stepcard p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+
+/* Merchant CTA and footer - compact mobile layout */
+@media (max-width: 700px) {
+
+  /* Merchant CTA */
+  .section#mitra {
+    margin-top: 24px;
+  }
+
+  .section#mitra .cta {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+
+  .section#mitra .cta h2 {
+    font-size: 23px;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .section#mitra .cta p {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .section#mitra .cta ul {
+    margin-top: 8px;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .section#mitra .cta > div:last-child {
+    text-align: center !important;
+  }
+
+  .section#mitra .cta .big-btn {
+    width: 100%;
+    max-width: 280px;
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  .section#mitra .cta > div:last-child p {
+    font-size: 11px;
+    line-height: 1.45;
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+
+  /* Footer */
+  .sitefoot {
+    margin-top: 24px;
+    padding: 18px 8px 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .sitefoot span {
+    display: block;
+    width: 100%;
+  }
+}
+
+
+/* Nearby offers - compact mobile layout */
+@media (max-width: 700px) {
+
+  /* Section heading */
+  .section#penawaran {
+    margin-top: 30px;
+  }
+
+  .section#penawaran .page-head {
+    margin-bottom: 12px;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .section#penawaran .page-head h2 {
+    font-size: 22px;
+    margin-bottom: 3px;
+  }
+
+  .section#penawaran .page-head p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 0;
+  }
+
+  .section#penawaran .page-head .soft {
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Food card */
+  .section#penawaran .food-card {
+    padding: 14px;
+    gap: 8px;
+    border-radius: 15px;
+  }
+
+  .section#penawaran .food-thumb {
+    height: 88px;
+    font-size: 36px;
+    border-radius: 12px;
+  }
+
+  /* Stock and closing badges */
+  .section#penawaran .badges {
+    gap: 5px;
+  }
+
+  .section#penawaran .badges .tag {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  /* Food and merchant information */
+  .section#penawaran .food-card strong {
+    font-size: 13px;
+  }
+
+  .section#penawaran .food-card .muted {
+    font-size: 12px;
+  }
+
+  /* Price */
+  .section#penawaran .price-row {
+    align-items: center;
+  }
+
+  .section#penawaran .price {
+    font-size: 21px;
+  }
+
+  .section#penawaran .old {
+    font-size: 11px;
+  }
+
+  .section#penawaran .disc {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+
+  /* Discount information */
+  .section#penawaran .hint {
+    padding: 5px 7px;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  /* Reservation button */
+  .section#penawaran .food-card > button {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+}
+
+
+/* Explore - upcoming listings and radar */
+@media (max-width: 700px) {
+
+  /* Upcoming listings */
+  .upcoming-card {
+    padding: 14px;
+    border-radius: 15px;
+  }
+
+  .upcoming-card h2 {
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .upcoming-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 0 0 8px;
+  }
+
+  .upcoming-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .upcoming-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .upcoming-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+  }
+
+  .upcoming-icon {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #f6f7f9;
+    border-radius: 10px;
+    font-size: 19px;
+  }
+
+  .upcoming-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .upcoming-info strong {
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .upcoming-info span {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .upcoming-time {
+    min-width: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 8px;
+    background: #f6f7f9;
+    border-radius: 9px;
+  }
+
+  .upcoming-time small {
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .upcoming-time b {
+    color: var(--red);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+
+@media (max-width: 700px) {
+
+  /* Radar location card */
+  .mapcard {
+    padding: 14px;
+    border-radius: 15px;
+    margin-top: 12px;
+  }
+
+  .mapcard .map {
+    width: 100%;
+    max-width: 310px;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 11px;
+  }
+
+  .mapcard .muted {
+    margin-top: 7px !important;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .explore-grid {
+    gap: 12px;
+  }
+}
+
+
+/* Explore desktop - restore side-by-side layout */
+@media (min-width: 701px) {
+  .explore-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .mapcard {
+    position: sticky;
+    top: 90px;
+  }
+
+  .map {
+    width: 100%;
+    height: auto;
+  }
+}
+
+/* Explore mobile - stack listings and radar */
+@media (max-width: 700px) {
+  .explore-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mapcard {
+    position: static;
+  }
+}
+
+
+/* Explore layout - desktop and mobile */
+@media (min-width: 1001px) {
+  .explore-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.9fr);
+    gap: 16px;
+    align-items: start;
+  }
+}
+
+@media (max-width: 1000px) {
+  .explore-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+/* Upcoming listings - desktop restoration */
+@media (min-width: 701px) {
+
+  .upcoming-card .upcoming-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .upcoming-card .upcoming-icon {
+    display: none !important;
+  }
+
+  .upcoming-card .upcoming-info {
+    display: block !important;
+    min-width: 0;
+  }
+
+  .upcoming-card .upcoming-info strong {
+    display: inline !important;
+    font-size: inherit;
+  }
+
+  .upcoming-card .upcoming-info span {
+    display: inline !important;
+    color: inherit;
+    font-size: inherit;
+  }
+
+  .upcoming-card .upcoming-info span::before {
+    content: " · ";
+  }
+
+  .upcoming-card .upcoming-time {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    min-width: 110px;
+    padding: 0;
+    background: transparent;
+    white-space: nowrap;
+  }
+
+  .upcoming-card .upcoming-time small {
+    display: inline;
+    color: inherit;
+    font-size: inherit;
+    font-weight: bold;
+  }
+
+  .upcoming-card .upcoming-time b {
+    color: inherit;
+    font-size: inherit;
+  }
+}
+
+
+/* Login page - compact mobile layout */
+@media (max-width: 700px) {
+
+  /* Target login page only */
+  .auth-shell:has(#le) {
+    min-height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 12px 24px;
+  }
+
+  /* Hero card */
+  .auth-shell:has(#le) .auth-visual {
+    padding: 22px 20px;
+    border-radius: 20px;
+    gap: 16px;
+    justify-content: flex-start;
+  }
+
+  .auth-shell:has(#le) .auth-visual h1 {
+    font-size: 29px;
+    line-height: 1.1;
+    margin-top: 10px !important;
+    margin-bottom: 9px;
+  }
+
+  .auth-shell:has(#le) .auth-visual p {
+    font-size: 13px;
+    line-height: 1.45;
+    margin-bottom: 0;
+  }
+
+  .auth-shell:has(#le) .auth-visual > div:last-child {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  /* Login form card */
+  .auth-shell:has(#le) .auth-card {
+    padding: 20px;
+    border-radius: 18px;
+    align-self: stretch;
+  }
+
+  .auth-shell:has(#le) .auth-card h2 {
+    font-size: 22px;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .auth-shell:has(#le) .auth-card > p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin-bottom: 12px;
+  }
+
+  /* Input fields */
+  .auth-shell:has(#le) .field {
+    margin-bottom: 10px;
+  }
+
+  .auth-shell:has(#le) .field label {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .auth-shell:has(#le) .field input {
+    height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  /* Login actions */
+  .auth-shell:has(#le) .form-actions {
+    margin-top: 12px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .auth-shell:has(#le) .form-actions .primary {
+    min-height: 44px;
+    padding: 10px 20px;
+  }
+
+  /* Register section */
+  .auth-shell:has(#le) .auth-register {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .auth-shell:has(#le) .auth-register p {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+
+  .auth-shell:has(#le) .auth-register button {
+    min-height: 42px;
+  }
+
+  /* Demo account */
+  .auth-shell:has(#le) .demo {
+    margin-top: 12px;
+    padding-top: 10px;
+    font-size: 12px;
+  }
+
+  .auth-shell:has(#le) .auth-card > div:last-child {
+    margin-top: 12px !important;
+    padding-top: 10px !important;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+}
+
+
+/* =====================================
+   BUYER HOME - MOBILE RESPONSIVE UPDATE
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  
+  /* Navbar pembeli */
+  .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      gap: 8px 10px;
+      padding: 10px 14px;
+      min-height: auto;
+  }
+
+  .topbar .brand {
+      grid-column: 1;
+      grid-row: 1;
+      justify-self: start;
+      font-size: 18px;
+      gap: 8px;
+      min-width: 0;
+  }
+
+  .topbar .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+  }
+
+  .topbar .top-actions {
+      grid-column: 2;
+      grid-row: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      justify-self: end;
+      flex-wrap: nowrap;
+      gap: 7px;
+      min-width: 0;
+      margin: 0;
+  }
+
+  .topbar .topnav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 5px;
+      width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      padding: 2px 0;
+  }
+
+  .topbar .topnav::-webkit-scrollbar {
+      display: none;
+  }
+
+  .topbar .topnav button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 9px 11px;
+      font-size: 12px;
+  }
+
+  .topbar .profile-chip {
+      min-width: 0;
+      gap: 0;
+  }
+
+  .topbar .profile-chip .avatar {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+  }
+
+  .topbar .profile-chip > span {
+      display: none;
+  }
+
+  .topbar .bell {
+      width: 34px;
+      height: 34px;
+  }
+
+  .topbar .top-actions > .ghost {
+      padding: 8px 9px;
+      font-size: 12px;
+  }
+
+  /* Home page spacing */
+  .wrap {
+    padding: 16px 14px 24px;
+  }
+
+  /* Hero card */
+  .wrap > .card:has(#hq) {
+    padding: 18px !important;
+    margin-bottom: 12px !important;
+    border-radius: 18px;
+  }
+
+  .wrap > .card:has(#hq) h1 {
+    font-size: 25px !important;
+    line-height: 1.2;
+    margin: 9px 0 6px !important;
+  }
+
+  .wrap > .card:has(#hq) > p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .wrap > .card:has(#hq) .herosearch {
+    margin-top: 12px;
+    padding: 6px;
+    gap: 6px;
+    border-radius: 12px;
+  }
+
+  .wrap > .card:has(#hq) .herosearch input,
+  .wrap > .card:has(#hq) .herosearch select {
+    min-height: 40px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+
+  .wrap > .card:has(#hq) .herosearch button {
+    min-height: 40px;
+    padding: 9px 12px;
+  }
+
+  /* Voucher and impact cards */
+  .wrap > .grid.g2 {
+    gap: 12px;
+    margin-bottom: 16px !important;
+  }
+
+  .wrap > .grid.g2 > .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .wrap > .grid.g2 > .card h2 {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .wrap > .grid.g2 > .card p {
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 7px 0 10px;
+  }
+
+  .wrap > .grid.g2 > .card .primary {
+    min-height: 40px;
+    padding: 9px 13px;
+    font-size: 13px;
+  }
+
+  /* Impact metrics: keep 3 columns */
+  .wrap > .grid.g2 > .impact .grid.g3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .impact .grid.g3 b {
+    display: block;
+    font-size: 17px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .impact .grid.g3 .muted {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .impact .badge-ach {
+    display: inline-block;
+    font-size: 10px;
+    margin: 3px 2px 0 0;
+  }
+
+}
+
+
+/* Center buyer navigation on mobile */
+@media (max-width: 700px) {
+  .topbar .topnav {
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    gap: 5px;
+  }
+
+  .topbar .topnav button {
+    flex: 0 0 auto;
+    text-align: center;
+  }
+}
+
+
+/* =====================================
+   BUYER TRANSACTION HISTORY
+   ===================================== */
+
+.history-mobile {
+  display: none;
+}
+
+.history-desktop {
+  display: block;
+}
+
+.history-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+
+.history-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.history-item-name {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.history-merchant {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.history-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.history-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.history-details span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.history-details b {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.history-card-action {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.history-empty {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.history-empty-icon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.history-empty h2 {
+  font-size: 18px;
+}
+
+.history-empty p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 18px;
+}
+
+@media (max-width: 700px) {
+  .history-mobile {
+    display: block;
+  }
+
+  .history-desktop {
+    display: none;
+  }
+
+  .history-card {
+    padding: 14px;
+  }
+}
+
+
+/* =====================================
+   CUSTOMER PROFILE - MOBILE REFINEMENT
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  /* Profile page container */
+  .wrap:has(#pn) {
+    padding: 16px 14px 24px;
+  }
+
+  .wrap:has(#pn) > .page-head {
+    margin-bottom: 14px;
+  }
+
+  .wrap:has(#pn) > .page-head h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .wrap:has(#pn) > .page-head p {
+    font-size: 12px;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  /* Profile cards layout */
+  .wrap:has(#pn) > .grid.g2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .wrap:has(#pn) > .grid.g2 > .card,
+  .wrap:has(#pn) > .grid.g2 > div > .card {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  /* Card headings */
+  .wrap:has(#pn) .card h2 {
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+
+  /* Form fields */
+  .wrap:has(#pn) .field {
+    margin-bottom: 11px;
+  }
+
+  .wrap:has(#pn) .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .wrap:has(#pn) .field input,
+  .wrap:has(#pn) .field select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+
+  /* Profile action buttons */
+  .wrap:has(#pn) .card > button {
+    min-height: 42px;
+    padding: 10px 15px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  /* Security card spacing */
+  .wrap:has(#pn) > .grid.g2 > div > .card {
+    margin-bottom: 12px !important;
+  }
+
+  /* Impact card */
+  .wrap:has(#pn) .impact {
+    border-radius: 16px;
+  }
+
+}
+
+
+/* =====================================
+   RESERVATION MODAL - COMPACT MOBILE
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  /* Modal container */
+  .modal {
+    width: calc(100% - 20px);
+    max-width: 480px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 20px;
+    box-sizing: border-box;
+  }
+
+  /* Close button */
+  .modal .x {
+    width: 34px;
+    height: 34px;
+    top: 10px;
+    right: 10px;
+  }
+
+  /* Reservation step indicator */
+  .modal .stepper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding-right: 30px;
+  }
+
+  .modal .step {
+    padding: 7px 10px;
+    font-size: 10px;
+    line-height: 1.3;
+    border-radius: 20px;
+  }
+
+  /* Food image */
+  .modal .food-thumb {
+    height: 132px !important;
+    min-height: 132px;
+    font-size: 54px !important;
+    border-radius: 14px;
+  }
+
+  /* Detail layout */
+  .modal .grid.g2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .modal .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 7px;
+  }
+
+  .modal .tag {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+
+  .modal h2 {
+    font-size: 19px;
+    line-height: 1.3;
+    margin-top: 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .modal .muted {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .modal .price-row {
+    margin: 7px 0 !important;
+    align-items: center;
+  }
+
+  .modal .price {
+    font-size: 23px;
+  }
+
+  .modal .old {
+    font-size: 11px;
+  }
+
+  .modal .disc {
+    font-size: 12px;
+    padding: 5px 9px;
+  }
+
+  .modal p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 7px 0;
+  }
+
+  .modal .hint {
+    padding: 8px 10px;
+    font-size: 11px;
+    line-height: 1.35;
+    margin-top: 8px;
+  }
+
+  /* Quantity selector */
+  .modal .qtyrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .modal .qtyrow > b:first-child {
+    font-size: 13px;
+    margin-right: auto;
+  }
+
+  .modal .qtyrow .mini {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .modal .qtyrow > span {
+    flex-basis: 100%;
+    font-size: 11px;
+    margin-top: -3px;
+  }
+
+  /* Main reservation button */
+  .modal .big-btn {
+    min-height: 46px;
+    padding: 11px 14px;
+    font-size: 13px;
+    margin-top: 10px;
+  }
+
+  /* Booking fee and voucher steps */
+  .modal .sumrow {
+    gap: 8px;
+    padding: 9px 0;
+    font-size: 12px;
+  }
+
+  .modal .rulebox,
+  .modal .info {
+    padding: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .modal .ack {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+}
+
+
+/* =====================================
+   MERCHANT MOBILE HEADER & NAVIGATION
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  /* 1. Hide duplicate merchant sidebar navigation */
+  .app-shell {
+    display: block;
+    min-height: 100vh;
+  }
+
+  .app-shell > .sidebar {
+    display: none !important;
+  }
+
+  /* 2. Compact top header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 60px;
+    padding: 9px 12px;
+  }
+
+  /* Brand */
+  .topbar .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+
+  .topbar .brand-mark {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+  }
+
+  /* 3. Hide large-text toggle on mobile */
+  .topbar .top-actions > button.soft {
+    display: none !important;
+  }
+
+  /* 4. Compact account actions */
+  .topbar .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+  }
+
+  .topbar .profile-chip {
+    gap: 0;
+    padding: 0;
+  }
+
+  .topbar .profile-chip > span {
+    display: none;
+  }
+
+  .topbar .avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .topbar .ghost {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+
+  /* 5. Merchant role indicator */
+  .topbar .rolepill {
+    flex-basis: 100%;
+    width: fit-content;
+    margin-top: 0;
+    font-size: 11px;
+    padding: 5px 12px;
+  }
+
+  /* 6. Main content spacing */
+  .app-shell > .content {
+    padding: 18px 16px 90px;
+    min-width: 0;
+  }
+
+}
+
+
+/* ==========================================
+   MERCHANT DASHBOARD - MOBILE IMPROVEMENT
+   ========================================== */
+
+@media (max-width: 700px) {
+
+  /* ---------- DASHBOARD KPI CARDS ---------- */
+
+  .content-inner > .grid.g5 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px !important;
+  }
+
+  .content-inner > .grid.g5 > .card {
+    min-width: 0;
+    padding: 13px;
+    border-radius: 15px;
+  }
+
+  .content-inner > .grid.g5 .muted {
+    display: block;
+    font-size: 12px;
+    line-height: 1.4;
+    min-height: 32px;
+  }
+
+  .content-inner > .grid.g5 .kpi {
+    font-size: 26px;
+    margin-top: 5px;
+  }
+
+  .content-inner > .grid.g5 .tag {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+
+  /* ---------- DASHBOARD ACTION BUTTONS ---------- */
+
+  .page-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .page-actions button {
+    min-width: 0;
+    padding: 12px 8px;
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  /* ---------- PANDUAN SINGKAT ---------- */
+
+  .content-inner > .card {
+    padding: 15px;
+  }
+
+  .guide {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .guide > div {
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  /* ---------- LISTING SAYA ---------- */
+
+  .content-inner > h2 {
+    margin-top: 18px;
+    margin-bottom: 10px !important;
+  }
+
+  .table-wrap {
+    overflow: visible;
+    border: none;
+    background: transparent;
+  }
+
+  .table-wrap table {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .table-wrap thead {
+    display: none;
+  }
+
+  .table-wrap tbody {
+    display: grid;
+    gap: 10px;
+  }
+
+  .table-wrap tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding: 10px 12px;
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .04);
+  }
+
+  .table-wrap tbody td {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    padding: 9px 5px;
+    border-bottom: 1px solid var(--line);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  /* Food name spans the full card */
+  .table-wrap tbody td:nth-child(1) {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    font-weight: 700;
+    padding-top: 5px;
+  }
+
+  /* Field labels */
+  .table-wrap tbody td:nth-child(2)::before {
+    content: "Harga normal";
+  }
+
+  .table-wrap tbody td:nth-child(3)::before {
+    content: "Harga sekarang";
+  }
+
+  .table-wrap tbody td:nth-child(4)::before {
+    content: "Diskon";
+  }
+
+  .table-wrap tbody td:nth-child(5)::before {
+    content: "Stok";
+  }
+
+  .table-wrap tbody td:nth-child(6)::before {
+    content: "Jam tutup";
+  }
+
+  .table-wrap tbody td:nth-child(7)::before {
+    content: "Status";
+  }
+
+  .table-wrap tbody td:nth-child(n+2)::before {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* Last field should not have bottom border */
+  .table-wrap tbody td:last-child {
+    border-bottom: none;
+  }
+
+/* Action buttons: horizontal layout */
+.table-wrap tbody td:last-child {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border-bottom: none;
+}
+
+.table-wrap tbody td:last-child button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    padding: 10px 8px;
+    font-size: 12px;
+}
+
+
+  /* ---------- BOTTOM NAVIGATION CLEARANCE ---------- */
+
+  .app-shell > .content {
+    padding-bottom: 105px;
+  }
+
+}
+
+
+/* ==========================================
+   MERCHANT - VOUCHER VALIDATION MOBILE
+   ========================================== */
+
+@media (max-width: 700px) {
+
+  /* Main content spacing */
+  .app-shell:has(#vcode) .content {
+    padding: 16px 14px 100px;
+  }
+
+  /* Page heading */
+  .app-shell:has(#vcode) .page-head {
+    margin-bottom: 14px;
+  }
+
+  .app-shell:has(#vcode) .page-head h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin-bottom: 5px;
+  }
+
+  .app-shell:has(#vcode) .page-head p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Validation form card */
+  .app-shell:has(#vcode) .card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  /* Code input and validation button */
+  .app-shell:has(#vcode) .vbig {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 105px;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .app-shell:has(#vcode) .vbig input {
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    padding: 10px 12px;
+    font-size: 17px;
+    letter-spacing: 0.07em;
+    border-radius: 11px;
+    box-sizing: border-box;
+  }
+
+  .app-shell:has(#vcode) .vbig button {
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px;
+    font-size: 12px;
+    border-radius: 11px;
+    white-space: nowrap;
+  }
+
+  /* QR simulation section */
+  .app-shell:has(#vcode) .vbig + div {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+
+  .app-shell:has(#vcode) .vbig + div button {
+    min-height: 38px;
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .app-shell:has(#vcode) .vbig + div .muted {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  /* Result message */
+  .app-shell:has(#vcode) .vres {
+    margin-top: 12px;
+  }
+
+  .app-shell:has(#vcode) .vres .card {
+    padding: 14px;
+  }
+
+  /* Pending pickup card */
+  .app-shell:has(#vcode) .card:has(> h2) {
+    margin-top: 12px !important;
+  }
+
+  .app-shell:has(#vcode) .card > h2 {
+    font-size: 17px;
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+
+  /* Reservation rows */
+  .app-shell:has(#vcode) .sumrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .app-shell:has(#vcode) .sumrow > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .app-shell:has(#vcode) .sumrow > span:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .app-shell:has(#vcode) .sumrow .tag {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+
+  .app-shell:has(#vcode) .sumrow button.soft {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 11px;
+    white-space: nowrap;
+    border-radius: 9px;
+  }
+
+}
+
+
+/* =====================================
+   BUYER NAVBAR - FINAL MOBILE OVERRIDE
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  /* Khusus navbar pembeli yang memiliki notifikasi */
+  .topbar:has(.bellwrap) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto !important;
+    align-items: center;
+    justify-content: initial;
+    flex-wrap: nowrap;
+    gap: 8px 10px;
+    padding: 10px 14px;
+  }
+
+  .topbar:has(.bellwrap) .brand {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    min-width: 0;
+  }
+
+  .topbar:has(.bellwrap) .top-actions {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    justify-self: end;
+    flex-wrap: nowrap;
+    gap: 7px;
+    margin: 0;
+  }
+
+  .topbar:has(.bellwrap) .topnav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    gap: 5px;
+  }
+
+  .topbar:has(.bellwrap) .topnav::-webkit-scrollbar {
+    display: none;
+  }
+
+}
+
+
+/* =====================================
+   ADMIN DASHBOARD - MOBILE REFINEMENT
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  /* KPI cards: two columns */
+  .app-shell .admin-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px !important;
+  }
+
+  /* Natural KPI card appearance */
+  .app-shell .admin-kpi-grid > .card {
+    min-width: 0;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .app-shell .admin-kpi-grid .muted {
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .app-shell .admin-kpi-grid .kpi {
+    font-size: 25px;
+    line-height: 1.25;
+    margin-top: 5px;
+  }
+
+  /* Verification card */
+  .app-shell .content-inner > .card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .app-shell .content-inner > .card h2 {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .app-shell .content-inner > .card > p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Recent activity heading */
+  .app-shell .content-inner > h2 {
+    font-size: 17px;
+    margin-bottom: 9px !important;
+  }
+
+}
+
+
+/* =====================================
+   NOTIFICATION PANEL - MOBILE FIX
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  .topbar .bellpanel {
+    position: fixed;
+    top: 66px;
+    left: 10px;
+    right: 10px;
+
+    width: auto;
+    max-width: none;
+    max-height: min(70vh, 480px);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    border-radius: 14px;
+    z-index: 100;
+    box-sizing: border-box;
+  }
+
+}

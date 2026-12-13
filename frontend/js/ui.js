@@ -8,20 +8,40 @@ function qrSvg(code,size){
   const f=(x,y)=>'<g transform="translate('+x+','+y+')"><rect width="7" height="7"/><rect x="1" y="1" width="5" height="5" fill="#fff"/><rect x="2" y="2" width="3" height="3"/></g>';
   return '<svg viewBox="-1 -1 '+(n+2)+' '+(n+2)+'" width="'+size+'" height="'+size+'" fill="#111" role="img" aria-label="QR voucher '+code+' (simulasi)"><rect x="-1" y="-1" width="'+(n+2)+'" height="'+(n+2)+'" fill="#fff"/>'+cells+f(0,0)+f(n-7,0)+f(0,n-7)+'</svg>';
 }
+
 function impactCard(uid){
   const im=impact(uid),ach=[['🌱 Penyelamat Pemula',1],['🌿 Pahlawan Sisa',10],['🌳 Jagoan Anti-Waste',25]];
   return '<div class="card impact"><h2>Dampakmu 🌍</h2><div class="grid g3"><div><b>'+im.porsi+'</b><div class="muted">porsi diselamatkan</div></div><div><b>'+rp(im.hemat)+'</b><div class="muted">total hemat</div></div><div><b>'+im.merchants+'</b><div class="muted">merchant terbantu</div></div></div><div style="margin-top:10px">'+ach.map(a=>'<span class="badge-ach '+(im.porsi>=a[1]?'':'off')+'">'+a[0]+' <small class="muted">'+a[1]+' porsi</small></span>').join('')+'</div></div>';
 }
+
 const statusTag=s=>({active:'<span class="tag warn">Menunggu pickup</span>',completed:'<span class="tag">Selesai</span>',expired:'<span class="tag gray">Expired</span>'}[s]);
 const mStatusTag=s=>({active:'<span class="tag">Aktif</span>',review:'<span class="tag warn">Review</span>',rejected:'<span class="tag red">Ditolak</span>'}[s]);
 function avgRating(mid){const r=S.res.filter(x=>x.merchantId===mid&&x.rating);return r.length?(r.reduce((a,x)=>a+x.rating.score,0)/r.length).toFixed(1):null}
+
 function shell(items,title,body,foot){
-  return '<div class="app-shell"><aside class="sidebar"><div class="sidebar-title">'+title+'</div><nav class="side-nav" aria-label="Menu '+title+'">'+items.map(i=>'<button class="'+(route===i[0]?'active':'')+'" onclick="go(\''+i[0]+'\')"><span aria-hidden="true">'+i[2]+'</span><span class="label">'+i[1]+'</span></button>').join('')+'</nav><div class="sidebar-footer">'+foot+'</div></aside><div class="content"><div class="content-inner">'+body+'</div></div></div>';
+  const navItems = items.map(i =>
+    '<button class="'+(route===i[0]?'active':'')+'" onclick="go(\''+i[0]+'\')">'+
+      '<span aria-hidden="true">'+i[2]+'</span>'+
+      '<span class="label">'+i[1]+'</span>'+
+    '</button>'
+  ).join('');
+
+  return '<div class="app-shell">'+
+    '<aside class="sidebar">'+
+      '<div class="sidebar-title">'+title+'</div>'+
+      '<nav class="side-nav" aria-label="Menu '+title+'">'+navItems+'</nav>'+
+      '<div class="sidebar-footer">'+foot+'</div>'+
+    '</aside>'+
+    '<div class="content"><div class="content-inner">'+body+'</div></div>'+
+    '<nav class="mobile-bottom-nav" aria-label="Navigasi '+title+'">'+navItems+'</nav>'+
+  '</div>';
 }
+
 function bellPanel(){
   const ns=myNotifs().slice(0,8),icon={voucher:'🎟️',diskon:'🏷️',rating:'⭐',admin:'🛡️',info:'🔔'};
   return '<div class="bellpanel"><header><span>Notifikasi</span><button class="linkbtn" onclick="markRead()">Tandai dibaca</button></header>'+(ns.length?ns.map(n=>'<div class="nitem '+(n.read?'':'unread')+'"><span>'+(icon[n.type]||'🔔')+'</span><div>'+esc(n.text)+'<small>'+T(n.time)+'</small></div></div>').join(''):'<div class="nitem"><span></span><div class="muted">Belum ada notifikasi.</div></div>')+'</div>';
 }
+
 function renderTop(){
   const u=cur();let nav='',acts='';
   const brand='<button class="brand" onclick="go(\''+(u?homeOf(u.role):'landing')+'\')" aria-label="ngeWARteg, ke beranda"><span class="brand-mark">🍱</span><span>ngeWARteg</span></button>';
@@ -39,6 +59,7 @@ function renderTop(){
   }
   $('#topbar').innerHTML='<header class="topbar">'+brand+nav+acts+'</header>';
 }
+
 function renderClock(){
   const modeLine=API.on?'🟢 Terhubung ke server · jam server (WIB)':(API.base?'🟠 Server tidak tersedia · mode demo lokal':'Mode demo lokal');
   if(API.on&&!API.dev){
@@ -47,6 +68,7 @@ function renderClock(){
   }
   $('#clock').innerHTML=clockOpen?'<div class="clock"><div class="clock-h"><strong>🕐 Kontrol waktu</strong><button class="mini" onclick="clockOpen=false;renderClock()" aria-label="Kecilkan">−</button></div><div class="clock-t">'+T(S.now)+'</div><div class="clock-sub">'+modeLine+'<br>Atur waktu untuk menguji aturan listing, diskon, dan voucher.</div><div class="clock-b"><button class="soft" onclick="toggleRun()">'+(S.running?'⏸ Jeda':'▶ Jalan')+'</button><button class="soft" onclick="advance(5)">+5 mnt</button><button class="soft" onclick="advance(15)">+15 mnt</button></div><div class="clock-set"><input id="clockInput" type="time" value="'+T24(dayMinute())+'" aria-label="Atur waktu"><button class="soft" onclick="setClockTime(val(\'clockInput\'))">Atur</button></div><div class="clock-presets"><button onclick="setClockPreset(\'18:00\')">18:00 terkunci</button><button onclick="setClockPreset(\'19:00\')">19:00 aktif</button><button onclick="setClockPreset(\'23:55\')">23:55</button></div><button class="linkbtn" onclick="resetDemo()">Reset data</button></div>':'<button class="clock-mini" onclick="clockOpen=true;renderClock()" aria-label="Buka kontrol waktu">🕐 '+T(S.now)+'</button>';
 }
+
 function modalDetail(){
   const l=listing(M.id);if(!l){M=null;return ''}
   const m=merch(l.merchantId),i=info(l),u=cur(),live=i.state==='live';

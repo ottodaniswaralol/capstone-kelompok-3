@@ -41,9 +41,142 @@ function vCVoucher(){
   return '<div class="wrap"><div class="page-head"><div><h1>Voucher Saya</h1><p>Tunjukkan kode atau QR ke merchant saat mengambil makanan.</p></div></div>'+(list.length?list.map(r=>{const m=merch(r.merchantId),left=r.expiresAt-S.now;
     return '<div class="card voucher-card" style="margin-bottom:14px"><div class="qrbox">'+qrSvg(r.id,170)+'<div class="muted" style="font-size:11px">QR (simulasi)</div></div><div><span class="tag '+(left<=10?'red':'warn')+'">Berlaku sampai '+T(r.expiresAt)+' · sisa '+dur(left)+'</span><h2 style="margin-top:8px">'+r.emoji+' '+esc(r.name)+' x'+r.qty+'</h2><div class="muted">'+esc(m.name)+' · '+esc(m.address)+'</div><div class="code" style="margin:8px 0">'+r.id+'</div><div class="sumrow"><span>Booking fee dibayar</span><b>'+rp(r.fee)+'</b></div><div class="sumrow total"><span>Sisa dibayar ke merchant</span><b>'+rp(Math.max(0,r.unit*r.qty-r.fee))+'</b></div></div></div>'}).join(''):'<div class="empty">Belum ada voucher aktif.<br><br><button class="primary" onclick="go(\'explore\')">Cari makanan diskon</button></div>')+'</div>';
 }
+
 function vCHistory(){
-  const u=cur(),list=resOf(u.id).slice().reverse();
-  return '<div class="wrap"><div class="page-head"><div><h1>Riwayat Transaksi</h1><p>Transaksi selesai dan voucher yang kedaluwarsa.</p></div></div><div class="table-wrap"><table><thead><tr><th>ID</th><th>Merchant</th><th>Item</th><th>Porsi</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+list.map(r=>'<tr><td>'+r.id+'</td><td>'+esc(merch(r.merchantId).name)+'</td><td>'+esc(r.name)+'</td><td>'+r.qty+'</td><td>'+rp(r.unit*r.qty)+'</td><td>'+statusTag(r.status)+'</td><td>'+(r.status==='completed'?(r.rating?'<span class="star-static" aria-label="Rating '+r.rating.score+' dari 5">'+stars(r.rating.score)+'</span>':'<button class="soft" onclick="openRate(\''+r.id+'\')">Beri rating</button>'):r.status==='active'?'<button class="soft" onclick="go(\'c:voucher\')">Lihat voucher</button>':'-')+'</td></tr>').join('')+'</tbody></table></div></div>';
+  const u = cur();
+  const list = resOf(u.id).slice().reverse();
+
+  if (!list.length) {
+    return `
+      <div class="wrap">
+        <div class="page-head">
+          <div>
+            <h1>Riwayat Transaksi</h1>
+            <p>Transaksi selesai dan voucher yang kedaluwarsa.</p>
+          </div>
+        </div>
+
+        <div class="history-empty">
+          <div class="history-empty-icon">🧾</div>
+          <h2>Belum ada transaksi</h2>
+          <p>
+            Transaksi dan riwayat voucher kamu
+            akan muncul di sini.
+          </p>
+          <button class="primary" onclick="go('explore')">
+            Cari makanan
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  const rows = list.map(r => {
+    const merchant = merch(r.merchantId);
+
+    const action = r.status === 'completed'
+      ? (
+          r.rating
+            ? `<span class="star-static">${stars(r.rating.score)}</span>`
+            : `<button class="soft" onclick="openRate('${r.id}')">Beri rating</button>`
+        )
+      : r.status === 'active'
+        ? `<button class="soft" onclick="go('c:voucher')">Lihat voucher</button>`
+        : `<span class="muted">Tidak ada aksi</span>`;
+
+    return `
+      <div class="history-card">
+        <div class="history-card-head">
+          <div>
+            <div class="history-item-name">
+              ${r.emoji || '🍱'} ${esc(r.name)}
+            </div>
+            <div class="muted history-merchant">
+              ${esc(merchant.name)}
+            </div>
+          </div>
+          ${statusTag(r.status)}
+        </div>
+
+        <div class="history-details">
+          <div>
+            <span>ID Transaksi</span>
+            <b>${r.id}</b>
+          </div>
+          <div>
+            <span>Jumlah porsi</span>
+            <b>${r.qty} porsi</b>
+          </div>
+          <div>
+            <span>Total transaksi</span>
+            <b>${rp(r.unit * r.qty)}</b>
+          </div>
+        </div>
+
+        <div class="history-card-action">
+          ${action}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <h1>Riwayat Transaksi</h1>
+          <p>Transaksi selesai dan voucher yang kedaluwarsa.</p>
+        </div>
+      </div>
+
+      <div class="history-mobile">
+        ${rows}
+      </div>
+
+      <div class="history-desktop">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Merchant</th>
+                <th>Item</th>
+                <th>Porsi</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map(r => `
+                <tr>
+                  <td>${r.id}</td>
+                  <td>${esc(merch(r.merchantId).name)}</td>
+                  <td>${esc(r.name)}</td>
+                  <td>${r.qty}</td>
+                  <td>${rp(r.unit * r.qty)}</td>
+                  <td>${statusTag(r.status)}</td>
+                  <td>
+                    ${
+                      r.status === 'completed'
+                        ? (
+                            r.rating
+                              ? `<span class="star-static">${stars(r.rating.score)}</span>`
+                              : `<button class="soft" onclick="openRate('${r.id}')">Beri rating</button>`
+                          )
+                        : r.status === 'active'
+                          ? `<button class="soft" onclick="go('c:voucher')">Lihat voucher</button>`
+                          : '-'
+                    }
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
 }
 function vCProfile(){
   const u=cur();

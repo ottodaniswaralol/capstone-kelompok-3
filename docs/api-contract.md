@@ -1,4 +1,4 @@
-# API Contract ngeWARteg (Minggu 7)
+# API Contract ngeWARteg (Minggu 8 – Reservasi & Booking Fee)
 
 Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 100 tes otomatis backend dan 42 request / 67 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
 
@@ -47,6 +47,10 @@ Semua galat berbentuk sama:
 | POST | `/auth/change-password` | login | Ubah kata sandi | FR-03 |
 | GET | `/listings` | publik | Daftar listing tayang (radius, cari, urut) | FR-07 |
 | GET | `/listings/:id` | publik | Detail listing | FR-07 |
+| POST | `/reservations` | consumer | Menahan stok dan membuat pembayaran booking fee Rp2.000 | FR-08 |
+| GET | `/reservations` | consumer | Riwayat reservasi milik pembeli | FR-08 |
+| GET | `/reservations/:id` | consumer | Detail reservasi dan voucher jika sudah terbit | FR-08/09 |
+| POST | `/payments/midtrans/notification` | Midtrans webhook | Verifikasi signature, update pembayaran, terbitkan voucher | FR-08/09 |
 | GET | `/merchant/listings` | merchant | Listing milik merchant | FR-05 |
 | POST | `/merchant/listings` | merchant | Tambah listing | FR-05 |
 | PATCH | `/merchant/listings/:id` | merchant | Ubah stok / jeda / tandai habis / data | FR-05 |
@@ -58,7 +62,7 @@ Semua galat berbentuk sama:
 | GET | `/admin/scheduler/logs` | admin | Log scheduler | NFR-05 |
 | POST | `/dev/clock`, `/dev/scheduler/run`, `/dev/reset` | alat demo | Geser jam, jalankan scheduler, reset data | hanya `DEV_TOOLS=1` |
 
-Reservasi, voucher, rating, dan dashboard admin penuh belum punya endpoint (Minggu 9 sampai 12). Tabelnya sudah disiapkan di `database/schema.sql`.
+Rating dan dashboard admin penuh belum punya endpoint. Reservasi dan pembayaran booking fee kini memiliki endpoint backend; voucher diterbitkan setelah notifikasi pembayaran Midtrans terverifikasi. Validasi merchant tetap menjadi pekerjaan lanjutan.
 
 ## Auth
 
@@ -202,3 +206,33 @@ Tanpa autentikasi, hanya untuk pengembangan dan presentasi.
 ## Keamanan (NFR-01)
 
 Kata sandi di-hash bcrypt; token JWT diverifikasi dan akun dicek aktif pada setiap request; akses berbasis peran; query memakai parameter terikat (tahan injeksi SQL); batas percobaan pada login/registrasi; header keamanan `helmet`; `JWT_SECRET` wajib diatur di produksi.
+
+
+## Reservasi & booking fee (FR-08)
+
+### `POST /reservations`
+Memerlukan token pembeli (`consumer`).
+
+Body:
+```json
+{ "listingId": 12, "qty": 1 }
+```
+
+Server mengunci baris listing (`SELECT ... FOR UPDATE`), memvalidasi merchant/listing/stok, mengambil harga diskon yang tersimpan, menghitung total, lalu menahan stok secara atomik. Booking fee tetap Rp2.000 dan merupakan bagian dari total harga, bukan biaya tambahan.
+
+Contoh harga makanan Rp16.000:
+- Booking fee dibayar melalui Midtrans: Rp2.000
+- Pelunasan langsung ke merchant: Rp14.000
+- Total pembeli: Rp16.000
+
+Respons `201` memuat `reservationId`, `orderId`, `payment.token`, `payment.redirectUrl`, dan rincian harga. Status awal `pending`. Voucher belum diterbitkan pada tahap ini.
+
+### `GET /reservations` dan `GET /reservations/:id`
+Hanya menampilkan reservasi milik pembeli yang sedang login. Data voucher akan tersedia setelah pembayaran terkonfirmasi.
+
+### Midtrans Snap Sandbox
+Isi `MIDTRANS_SERVER_KEY` pada `backend/.env`. `POST /payments/midtrans/notification` memverifikasi `signature_key` menggunakan SHA-512 sebelum memperbarui status. Status `settlement` (atau `capture` dengan fraud status `accept`) menandai reservasi paid dan menerbitkan kode voucher serta payload QR. Notifikasi gagal/batal/kedaluwarsa melepaskan stok.
+
+Reservasi pending dilepaskan stoknya saat melewati `PAYMENT_EXPIRY_MINUTES`, diperiksa oleh scheduler. Untuk database yang sudah ada, jalankan migrasi `database/migrations/001_reservations_payment.sql` satu kali setelah backup. Database baru memperoleh struktur dari `database/schema.sql`.
+
+**Catatan:** URL Snap, webhook, dan callback perlu diverifikasi di akun Midtrans Sandbox tim. Tanpa `MIDTRANS_SERVER_KEY`, endpoint reservasi mengembalikan `503 PAYMENT_NOT_CONFIGURED` dan stok dilepas kembali.

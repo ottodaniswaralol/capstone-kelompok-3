@@ -1,7 +1,7 @@
 {
   "name": "ngewarteg-backend",
-  "version": "0.7.0",
-  "description": "API ngeWARteg: auth, listing makanan, dan scheduler diskon (Minggu 7)",
+  "version": "0.8.0",
+  "description": "API ngeWARteg: auth, listing, reservasi dan Midtrans Snap sandbox",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

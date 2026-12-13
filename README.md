@@ -97,4 +97,8 @@ Lihat `backend/.env.example`. Yang penting: `DB_*`, `JWT_SECRET` (wajib diganti 
 
 Sudah memakai server: login dan registrasi, profil, listing merchant (tambah, ubah stok, jeda, tandai habis, hapus), daftar listing untuk pembeli (radius Haversine, cari, urut), diskon otomatis oleh scheduler, verifikasi merchant oleh admin.
 
-Masih lokal (demo di browser): reservasi, voucher, rating, notifikasi, serta halaman pengguna dan transaksi admin. Dikerjakan pada Minggu 9 sampai 12 sesuai rencana. Lihat `docs/catatan-sprint-minggu-7.md`.
+Sudah tersedia di backend: reservasi pembeli dan pembuatan transaksi booking fee melalui Midtrans Snap Sandbox (perlu konfigurasi key), notifikasi pembayaran terverifikasi, penerbitan kode voucher/payload QR setelah pembayaran settlement, dan pelepasan stok saat pembayaran gagal/kedaluwarsa. Frontend reservasi masih perlu dihubungkan ke endpoint baru; validasi merchant, rating, notifikasi, dan dashboard transaksi masih menjadi pekerjaan lanjutan. Lihat `docs/api-contract.md`.
+
+
+## Konfigurasi Midtrans Sandbox (Minggu 8)
+Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` pada `backend/.env` menggunakan kredensial Sandbox. Jangan commit file `.env`. Untuk database yang sudah ada, backup dahulu lalu jalankan `database/migrations/001_reservations_payment.sql` satu kali. Database baru dibuat melalui `npm run db:setup` sudah menggunakan skema terbaru.

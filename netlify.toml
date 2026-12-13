@@ -1,0 +1,4 @@
+# Frontend statis ngeWARteg (tanpa proses build)
+[build]
+  publish = "frontend"
+  command = ""

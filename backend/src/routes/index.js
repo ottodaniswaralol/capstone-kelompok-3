@@ -11,6 +11,7 @@ const listings = require('../controllers/listings.controller');
 const merchant = require('../controllers/merchant.controller');
 const admin = require('../controllers/admin.controller');
 const system = require('../controllers/system.controller');
+const reservations = require('../controllers/reservations.controller');
 
 // membungkus handler async agar error masuk ke middleware error
 const h = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -22,6 +23,20 @@ router.get('/health', h(system.health));
 router.get('/time', system.time);
 router.get('/listings', h(listings.listPublic));
 router.get('/listings/:id', h(listings.getPublic));
+
+/* ---- reservasi pembeli dan notifikasi Midtrans ---- */
+router.post('/payments/midtrans/notification', h(reservations.notification));
+
+const consumer = express.Router();
+
+consumer.use(requireAuth, requireRole('consumer'));
+
+consumer.post('/', h(reservations.create));
+consumer.get('/', h(reservations.listMine));
+consumer.get('/:id', h(reservations.getMine));
+
+router.use('/reservations', consumer);
+
 
 /* ---- auth ---- */
 const limiter = rateLimit({ max: 30, windowMs: 60000 });
