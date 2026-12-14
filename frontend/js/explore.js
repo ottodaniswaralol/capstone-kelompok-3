@@ -56,7 +56,7 @@ function exploreRes(){
   const q=E.q.trim().toLowerCase();
 
   let list=liveList().filter(l=>
-    dist(merch(l.merchantId))<=E.radius&&
+    inRadius(l)&&
     (!q||(l.name+' '+merch(l.merchantId).name).toLowerCase().includes(q))
   );
 
@@ -68,7 +68,7 @@ function exploreRes(){
 
   const up=S.listings.filter(l=>{
     const m=merch(l.merchantId);
-    return m&&m.status==='active'&&info(l).state==='upcoming'&&dist(m)<=E.radius;
+    return m&&m.status==='active'&&info(l).state==='upcoming'&&inRadius(l);
   });
 
   return '<div class="explore-grid">'+
@@ -114,6 +114,7 @@ function exploreRes(){
   '</div>';
 }
 
+function setRadius(r){E.radius=r;updExplore();if(API.on)apiRadius(r).then(updExplore)}
 function updExplore(){
   const el=$('#exploreRes');
   if(el)el.innerHTML=exploreRes();
@@ -131,7 +132,7 @@ function vExplore(){
         '<option value="disc"'+(E.sort==='disc'?' selected':'')+'>Diskon terbesar</option>'+
         '<option value="close"'+(E.sort==='close'?' selected':'')+'>Hampir tutup</option>'+
       '</select>'+
-      '<select aria-label="Radius" onchange="E.radius=+this.value;updExplore()">'+
+      '<select aria-label="Radius" onchange="setRadius(+this.value)">'+
         [3,5,10].map(r=>'<option value="'+r+'"'+(E.radius===r?' selected':'')+'>≤ '+r+' km</option>').join('')+
       '</select>'+
     '</div>'+

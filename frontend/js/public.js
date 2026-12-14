@@ -1,6 +1,6 @@
 'use strict';
 /* public.js: Halaman publik: landing, login, registrasi */
-function heroSearch(){E.q=val('hq');E.radius=+val('hr');go('explore')}
+function heroSearch(){E.q=val('hq');E.radius=+val('hr');go('explore');if(API.on)apiRadius(E.radius).then(updExplore)}
 function vLanding(){
   const lv=liveList(),top=lv.slice(0,3),mAct=S.merchants.filter(m=>m.status==='active').length;
   return '<div class="wrap"><section class="hero"><div><span class="tag" style="background:rgba(255,255,255,.16);color:white">Platform voucher makanan surplus</span><h1 style="margin-top:12px">Makan hemat,<br>kurangi food waste.</h1><p>Temukan makanan surplus dari warteg dan UMKM sekitar. Diskon naik otomatis mendekati jam tutup, reservasi dengan booking fee kecil, lalu ambil langsung di merchant.</p><div class="herosearch"><input id="hq" placeholder="Cari makanan atau nama warteg" aria-label="Cari makanan" onkeydown="if(event.key===\'Enter\')heroSearch()"><select id="hr" aria-label="Radius pencarian"><option value="3">Radius 3 km</option><option value="5" selected>Radius 5 km</option><option value="10">Radius 10 km</option></select><button class="primary" onclick="heroSearch()">Cari makanan</button></div></div>'

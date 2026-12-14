@@ -38,7 +38,10 @@ const merch=id=>S.merchants.find(m=>m.id===id);
 const listing=id=>S.listings.find(l=>l.id===id);
 const cur=()=>S.session?user(S.session):null;
 const myMerchant=()=>S.merchants.find(m=>m.userId===S.session);
-const dist=m=>Math.hypot(m.x,m.y);
+/* jarak: hasil Haversine dari server (mode API) atau koordinat demo (mode lokal) */
+const dist=m=>m.distKm!=null?m.distKm:Math.hypot(m.x,m.y);
+/* listing dalam radius: memakai hasil filter server (mode API) bila tersedia untuk radius yang sama */
+const inRadius=l=>API.on&&E.inRadius&&E.inRadius.r===E.radius?E.inRadius.ids.has(l.id):dist(merch(l.merchantId))<=E.radius;
 const homeOf=r=>r==='merchant'?'m:dashboard':r==='admin'?'a:dashboard':'c:home';
 const dayMinute=()=>((S.now%1440)+1440)%1440;
 const canCreateListing=()=>{const t=dayMinute();return t<60||t>=19*60};

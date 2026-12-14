@@ -3,7 +3,9 @@
    Jika server tidak tersedia, aplikasi otomatis memakai mode demo lokal (store.js).
    Yang sudah memakai server : login/registrasi, profil, listing merchant (CRUD), daftar listing pembeli,
                                diskon (dihitung scheduler server), jam server, verifikasi merchant oleh admin.
-   Masih lokal (demo)         : reservasi, voucher, rating, notifikasi, pengguna/transaksi admin. */
+                               reservasi + booking fee Midtrans Snap + voucher, validasi voucher merchant,
+                               rating, pengguna/transaksi/aktivitas admin, jarak Haversine dari server.
+   Masih di browser           : notifikasi (dibentuk dari perubahan data server saat sinkronisasi). */
 const REF={lat:-6.26,lng:106.81};          // titik acuan lokasi pembeli (Jakarta Selatan)
 const KM_PER_LNG=110.657, KM_PER_LAT=111.19;
 const TOKEN_KEY='ngewarteg_token';
@@ -63,22 +65,52 @@ function mapListing(d,merchantId){
   return {id:'l'+d.id,merchantId,name:d.name,emoji:d.emoji,normal:d.normalPrice,stock:d.stock,_srvStock:d.stock,initial:d.initialStock,close:hhmmMin(d.closeTime),note:d.note||'',active:d.isActive,
     srv:{state:d.state,discountPct:d.discountPct,price:d.price}};
 }
-/* stok yang tampil = stok server dikurangi voucher lokal yang masih aktif (reservasi belum ada di server sampai Minggu 9) */
+/* reservasi server -> bentuk data frontend. Status tampilan: pending (menunggu bayar), active (voucher aktif),
+   completed (voucher dipakai), expired, failed (bayar gagal/batal), cancelled (batas bayar habis) */
+const dtDate=s=>String(s||'').slice(0,10), dtMin=s=>hhmmMin(String(s||'').slice(11,16));
+function mapReservation(d){
+  upsertMerchant({id:'m'+d.merchantId,name:d.merchantName,address:d.merchantAddress||''});
+  const uid='u'+d.userId;if(!user(uid))upsertUser({id:uid,name:d.buyerName||'Pembeli',email:'',role:'consumer',area:'',active:true});
+  let status={pending:'pending',failed:'failed',expired:'cancelled'}[d.paymentStatus]||'active';
+  if(d.paymentStatus==='paid')status={active:'active',used:'completed',expired:'expired'}[d.voucherStatus]||'active';
+  if(status==='active'&&d.validUntil&&S.apiDate&&(dtDate(d.validUntil)<S.apiDate||(dtDate(d.validUntil)===S.apiDate&&dtMin(d.validUntil)<=S.now)))status='expired';
+  return {id:d.voucherCode||('R-'+d.id),srv:true,srvId:d.id,userId:uid,listingId:'l'+d.listingId,merchantId:'m'+d.merchantId,name:d.listingName,emoji:d.emoji||'🍱',
+    qty:d.qty,unit:d.unitPrice,normal:d.normalPrice,fee:d.bookingFee,total:d.totalAmount,remaining:d.remainingAtMerchant,
+    createdAt:dtMin(d.createdAt),expiresAt:d.validUntil?dtMin(d.validUntil):null,payBy:d.paymentExpiresAt?dtMin(d.paymentExpiresAt):null,
+    status,payStatus:d.paymentStatus,token:d.paymentToken,payUrl:d.paymentUrl,qr:d.qrPayload,
+    rating:d.ratingScore?{score:d.ratingScore,text:d.ratingText||''}:null,completedAt:d.completedAt?dtMin(d.completedAt):null,warned:true};
+}
+/* notifikasi dari perubahan status reservasi server antar-sinkronisasi */
+function resNotify(prev,u){
+  if(!prev)return;
+  S.res.forEach(r=>{
+    const a=prev[r.srvId];
+    if(u.role==='consumer'){
+      if(a==='active'&&r.status==='completed')notify(u.id,'Pickup '+r.id+' selesai di '+merch(r.merchantId).name+'. Beri rating pengalamanmu!','voucher');
+      else if(a==='active'&&r.status==='expired')notify(u.id,'Voucher '+r.id+' kedaluwarsa. Booking fee tidak dikembalikan.','voucher');
+      else if(a==='active'&&r.status==='active'&&r.expiresAt!=null&&r.expiresAt-S.now<=10&&!prev['w'+r.srvId])notify(u.id,'Voucher '+r.id+' kedaluwarsa dalam '+Math.max(0,r.expiresAt-S.now)+' menit','voucher');
+    }else if(u.role==='merchant'){
+      if(!a&&r.status==='active')notify(u.id,'Pesanan baru '+r.id+': '+r.name+' x'+r.qty+' oleh '+user(r.userId).name,'voucher');
+      else if(a==='active'&&r.status==='expired')notify(u.id,'Voucher '+r.id+' kedaluwarsa, '+r.qty+' porsi kembali ke stok','voucher');
+    }
+  });
+}
+/* stok yang tampil = stok server dikurangi voucher lokal (mode demo). Reservasi server sudah mengurangi stok di database */
 function applyLocalStock(){
   S.listings.forEach(l=>{
-    const reserved=S.res.filter(r=>r.status==='active'&&r.listingId===l.id).reduce((a,r)=>a+r.qty,0);
+    const reserved=S.res.filter(r=>!r.srv&&r.status==='active'&&r.listingId===l.id).reduce((a,r)=>a+r.qty,0);
     l.stock=Math.max(0,(l._srvStock!=null?l._srvStock:l.stock)-reserved);
   });
 }
 function localMidnightVouchers(){
-  S.res.filter(r=>r.status==='active').forEach(r=>{
+  S.res.filter(r=>!r.srv&&r.status==='active').forEach(r=>{
     r.status='expired';
     notify(r.userId,'Voucher '+r.id+' berakhir pada pergantian hari. Booking fee/DP hangus.','voucher');
     const m=merch(r.merchantId);if(m&&m.userId)notify(m.userId,'Voucher '+r.id+' berakhir pukul 00.00. Stok harian dikembalikan ke kondisi awal.','voucher');
   });
 }
 function tickLocalVouchers(){
-  S.res.filter(r=>r.status==='active').forEach(r=>{
+  S.res.filter(r=>!r.srv&&r.status==='active').forEach(r=>{
     if(r.expiresAt<=S.now){
       r.status='expired';
       notify(r.userId,'Voucher '+r.id+' kedaluwarsa. Booking fee tidak dikembalikan.','voucher');
@@ -106,17 +138,29 @@ async function apiHydrate(){
   const dayChanged=S.apiDate&&S.apiDate!==t.date;
   S.now=t.minuteOfDay;S.apiDate=t.date;
   if(dayChanged)localMidnightVouchers();
-  const u=cur(),calls=[apiFetch('/listings?state=all',{auth:false})];
-  if(u&&u.role==='merchant'){calls.push(apiFetch('/merchant/listings'));calls.push(apiFetch('/auth/me'))}
-  if(u&&u.role==='admin')calls.push(apiFetch('/admin/merchants'));
-  const out=await Promise.all(calls),fresh={};
-  out[0].items.forEach(d=>{upsertMerchant(mapMerchant(d.merchant));fresh['l'+d.id]=mapListing(d,'m'+d.merchant.id)});
+  const u=cur(),R={listings:apiFetch('/listings?state=all&lat='+REF.lat+'&lng='+REF.lng,{auth:false})};
+  if(u&&u.role==='merchant'){R.mine=apiFetch('/merchant/listings');R.me=apiFetch('/auth/me');R.res=apiFetch('/merchant/reservations')}
+  if(u&&u.role==='admin'){R.merchants=apiFetch('/admin/merchants');R.users=apiFetch('/admin/users');R.res=apiFetch('/admin/reservations');R.activity=apiFetch('/admin/activity')}
+  if(u&&u.role==='consumer')R.res=apiFetch('/reservations');
+  R.radius=apiFetch(radiusPath(E.radius),{auth:false});
+  const keys=Object.keys(R),vals=await Promise.all(keys.map(k=>R[k])),out={},fresh={};keys.forEach((k,i)=>out[k]=vals[i]);
+  setRadiusIds(E.radius,out.radius);
+  out.listings.items.forEach(d=>{upsertMerchant(Object.assign(mapMerchant(d.merchant),d.distanceKm!=null?{distKm:d.distanceKm}:{}));fresh['l'+d.id]=mapListing(d,'m'+d.merchant.id)});
   if(u&&u.role==='merchant'){
-    const me=out[2];let mid=null;
+    const me=out.me;let mid=null;
     if(me.merchant){upsertMerchant(mapMerchant(me.merchant,me.user.id));mid='m'+me.merchant.id}
-    out[1].items.forEach(d=>{fresh['l'+d.id]=mapListing(d,mid)});
+    out.mine.items.forEach(d=>{fresh['l'+d.id]=mapListing(d,mid)});
   }
-  if(u&&u.role==='admin')out[1].items.forEach(m=>{upsertMerchant(mapMerchant(m));upsertUser({id:'u'+m.userId,name:m.ownerName,email:m.ownerEmail,role:'merchant',area:'',active:true})});
+  if(u&&u.role==='admin'){
+    out.users.items.forEach(x=>upsertUser({id:'u'+x.id,name:x.name,email:x.email,role:x.role,area:x.area||'',active:x.isActive}));
+    out.merchants.items.forEach(m=>{upsertMerchant(mapMerchant(m));upsertUser({id:'u'+m.userId,name:m.ownerName,email:m.ownerEmail,role:'merchant'})});
+    S.log=out.activity.items.map(a=>({t:dtMin(a.createdAt),text:a.action}));
+  }
+  if(out.res){
+    let prev=null;
+    if(S.resFor===u.id){prev={};S.res.forEach(r=>{if(r.srv){prev[r.srvId]=r.status;if(r.expiresAt!=null&&r.expiresAt-S.now<=10)prev['w'+r.srvId]=1}})}
+    S.res=out.res.items.map(mapReservation);S.resFor=u.id;resNotify(prev,u);
+  }
   const old=S.listings;S.listings=Object.values(fresh);
   old.forEach(l=>{if(!fresh[l.id]&&S.res.some(r=>r.listingId===l.id)){l.srv={state:'closed',discountPct:null,price:l.normal};l.gone=true;S.listings.push(l)}});
   tickLocalVouchers();applyLocalStock();diffNotify(prev);save();
@@ -161,6 +205,85 @@ async function apiRegisterMerchant(d){
   }catch(e){showErr(e.message)}
 }
 
+/* ---------- filter radius oleh server (Haversine di SQL, FR-07) ---------- */
+const radiusPath=r=>'/listings?state=all&lat='+REF.lat+'&lng='+REF.lng+'&radius='+r;
+function setRadiusIds(r,data){E.inRadius={r,ids:new Set(data.items.map(d=>'l'+d.id))}}
+async function apiRadius(r){
+  try{setRadiusIds(r,await apiFetch(radiusPath(r),{auth:false}))}catch(e){E.inRadius=null}
+}
+
+/* ---------- reservasi + booking fee (Midtrans Snap) ---------- */
+const PAY={cfg:null,loading:null};
+async function loadSnap(){
+  if(window.snap)return true;
+  if(!PAY.cfg)PAY.cfg=await apiFetch('/payments/config',{auth:false});
+  if(!PAY.cfg.enabled||!PAY.cfg.clientKey)return false;
+  if(!PAY.loading)PAY.loading=new Promise(ok=>{
+    const sc=document.createElement('script');sc.src=PAY.cfg.snapJsUrl;sc.setAttribute('data-client-key',PAY.cfg.clientKey);
+    sc.onload=()=>ok(!!window.snap);sc.onerror=()=>{PAY.loading=null;ok(false)};document.head.appendChild(sc);
+  });
+  return PAY.loading;
+}
+async function apiReserve(l,qty){
+  M.busy=true;renderModal();
+  try{
+    const r=await apiFetch('/reservations',{method:'POST',body:{listingId:+rid(l.id),qty}});
+    Object.assign(M,{step:'paying',busy:false,srvId:r.reservationId,token:r.payment.token,payUrl:r.payment.redirectUrl});
+    await apiHydrate();render();openSnap();
+  }catch(e){M.busy=false;renderModal();toast(e.code==='PAYMENT_NOT_CONFIGURED'?'Pembayaran belum aktif: kunci Midtrans belum diisi di server':e.message);if(e.status===409)apiSyncAndRender()}
+}
+async function openSnap(){
+  const ok=await loadSnap().catch(()=>false);
+  if(ok&&window.snap){
+    try{window.snap.pay(M.token,{onSuccess:()=>apiCheckPay(),onPending:()=>apiCheckPay(),onError:()=>{toast('Pembayaran gagal, silakan coba lagi');apiCheckPay()},onClose:()=>apiCheckPay(true)})}
+    catch(e){window.open(M.payUrl,'_blank')}
+  }else if(M.payUrl)window.open(M.payUrl,'_blank');
+  startPayPoll();
+}
+function startPayPoll(){
+  clearInterval(window.__payPoll);
+  window.__payPoll=setInterval(()=>{if(!M||M.step!=='paying'){clearInterval(window.__payPoll);return}if(!document.hidden)apiCheckPay(true)},5000);
+}
+async function apiCheckPay(quiet){
+  if(!M||!M.srvId)return;
+  try{
+    const d=(await apiFetch('/reservations/'+M.srvId+'/check',{method:'POST',body:{}})).item;
+    if(d.paymentStatus==='paid'){
+      clearInterval(window.__payPoll);await apiHydrate();
+      M.step='voucher';M.resId=d.voucherCode;render();toast('Pembayaran berhasil, voucher terbit');
+    }else if(d.paymentStatus==='failed'||d.paymentStatus==='expired'){
+      clearInterval(window.__payPoll);await apiHydrate();
+      M.step='detail';render();toast(d.paymentStatus==='expired'?'Batas waktu bayar habis, reservasi dibatalkan':'Pembayaran gagal atau dibatalkan');
+    }else if(!quiet)toast('Pembayaran belum diterima. Selesaikan pembayaran di jendela Midtrans.');
+  }catch(e){if(!quiet)toast(e.message)}
+}
+function resumePay(srvId){
+  const r=S.res.find(x=>x.srvId===srvId);if(!r)return;
+  M={type:'detail',id:r.listingId,step:'paying',qty:r.qty,srvId:r.srvId,token:r.token,payUrl:r.payUrl};renderModal();openSnap();
+}
+
+/* ---------- merchant: validasi voucher ---------- */
+async function apiVoucherCheck(code){
+  try{const d=(await apiFetch('/merchant/vouchers/check',{method:'POST',body:{code}})).item;await apiHydrate();VAL={ok:true,id:d.voucherCode,code}}
+  catch(e){VAL={ok:false,msg:e.message,code}}
+  renderVal();
+}
+async function apiRedeem(code){
+  try{const d=(await apiFetch('/merchant/vouchers/redeem',{method:'POST',body:{code}})).item;VAL=null;await apiHydrate();render();toast('Transaksi '+d.voucherCode+' selesai. Tagih sisa '+rp(d.remainingAtMerchant))}
+  catch(e){toast(e.message);VAL={ok:false,msg:e.message,code};renderVal()}
+}
+/* ---------- pembeli: rating ---------- */
+async function apiRate(r,score,text){
+  try{await apiFetch('/reservations/'+r.srvId+'/rating',{method:'POST',body:{score,feedback:text}});M=null;await apiHydrate();render();toast('Terima kasih atas ratingnya')}
+  catch(e){toast(e.message)}
+}
+/* ---------- admin: aktif/nonaktif pengguna ---------- */
+async function apiToggleUser(id){
+  const u=user(id);if(!u)return;
+  try{await apiFetch('/admin/users/'+rid(id)+'/status',{method:'PATCH',body:{isActive:!u.active}});await apiSyncAndRender((u.active?'Akun dinonaktifkan: ':'Akun diaktifkan: ')+u.name)}
+  catch(e){toast(e.message)}
+}
+
 /* ---------- jam server (alat demo) ---------- */
 async function apiClock(body,msg){
   try{await apiFetch('/dev/clock',{method:'POST',body,auth:false});await apiHydrate();refresh();if(msg)toast(msg)}
@@ -169,7 +292,7 @@ async function apiClock(body,msg){
 async function apiResetDemo(){
   try{
     await apiFetch('/dev/reset',{method:'POST',body:{},auth:false});
-    S.res=[];S.notifs=[];S.log=[];S.merchants=[];S.listings=[];S.apiDate=null;
+    S.res=[];S.resFor=null;S.notifs=[];S.log=[];S.merchants=[];S.listings=[];S.apiDate=null;
     await apiHydrate();route='landing';M=null;VAL=null;
     if(S.session){try{await apiFetch('/auth/me')}catch(e){}}
     render();toast('Data server direset ke kondisi awal');

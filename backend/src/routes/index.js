@@ -25,6 +25,7 @@ router.get('/listings', h(listings.listPublic));
 router.get('/listings/:id', h(listings.getPublic));
 
 /* ---- reservasi pembeli dan notifikasi Midtrans ---- */
+router.get('/payments/config', reservations.paymentConfig);
 router.post('/payments/midtrans/notification', h(reservations.notification));
 
 const consumer = express.Router();
@@ -34,6 +35,8 @@ consumer.use(requireAuth, requireRole('consumer'));
 consumer.post('/', h(reservations.create));
 consumer.get('/', h(reservations.listMine));
 consumer.get('/:id', h(reservations.getMine));
+consumer.post('/:id/check', h(reservations.check));
+consumer.post('/:id/rating', h(reservations.rate));
 
 router.use('/reservations', consumer);
 
@@ -55,15 +58,22 @@ m.post('/listings', h(listings.createMine));
 m.patch('/listings/:id', h(listings.updateMine));
 m.delete('/listings/:id', h(listings.removeMine));
 m.patch('/profile', h(merchant.updateProfile));
+m.get('/reservations', h(reservations.merchantList));
+m.post('/vouchers/check', h(reservations.voucherCheck));
+m.post('/vouchers/redeem', h(reservations.voucherRedeem));
 router.use('/merchant', m);
 
-/* ---- admin (minimal Minggu 7) ---- */
+/* ---- admin ---- */
 const a = express.Router();
 a.use(requireAuth, requireRole('admin'));
 a.get('/merchants', h(admin.listMerchants));
 a.patch('/merchants/:id/address', h(admin.reviewAddress));
 a.patch('/merchants/:id/status', h(admin.setStatus));
 a.get('/scheduler/logs', h(admin.schedulerLogs));
+a.get('/users', h(admin.listUsers));
+a.patch('/users/:id/status', h(admin.setUserActive));
+a.get('/reservations', h(admin.listReservations));
+a.get('/activity', h(admin.listActivity));
 router.use('/admin', a);
 
 /* ---- alat demo ---- */

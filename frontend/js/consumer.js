@@ -12,6 +12,7 @@ function toFee(){
 function pay(){
   const l=listing(M.id),i=info(l),u=cur();
   if(!l||i.state!=='live'||l.stock<M.qty){toast('Maaf, stok atau waktu penawaran sudah berubah');M.step='detail';renderModal();render();return}
+  if(API.on)return apiReserve(l,M.qty);
   const id='NW-'+(S.seq.tr++),m=merch(l.merchantId);
   S.res.push({id,userId:u.id,listingId:l.id,merchantId:m.id,name:l.name,emoji:l.emoji,qty:M.qty,unit:i.price,normal:l.normal,fee:BOOKING_FEE,createdAt:S.now,expiresAt:Math.min(S.now+30,l.close),status:'active',warned:false,rating:null,completedAt:null});
   l.stock-=M.qty;
@@ -24,7 +25,9 @@ function openRate(id){M={type:'rate',resId:id,score:0};renderModal()}
 function setStar(n){M.score=n;renderModal()}
 function submitRating(){
   if(!M.score)return toast('Pilih jumlah bintang dulu');
-  const r=S.res.find(x=>x.id===M.resId);r.rating={score:M.score,text:val('rt').trim()};
+  const r=S.res.find(x=>x.id===M.resId);
+  if(API.on&&r.srv)return apiRate(r,M.score,val('rt').trim());
+  r.rating={score:M.score,text:val('rt').trim()};
   const m=merch(r.merchantId);notify(m.userId,'Rating baru '+r.rating.score+' bintang untuk '+r.name,'rating');
   logEv('Rating '+r.rating.score+' bintang untuk '+m.name);M=null;save();render();toast('Terima kasih atas ratingnya');
 }
@@ -36,10 +39,14 @@ function vCHome(){
   +(lv.length?'<div class="grid g3">'+lv.slice(0,3).map(foodCard).join('')+'</div>':'<div class="empty">Belum ada penawaran tayang. Coba majukan waktu simulasi.</div>')
   +(soon.length?'<div class="page-head" style="margin-top:28px"><div><h1 style="font-size:24px">⏰ Hampir tutup</h1><p>Diskon terbesar, tapi waktunya tinggal sebentar.</p></div></div><div class="grid g3">'+soon.map(foodCard).join('')+'</div>':'')+'</div>';
 }
+function pendingPayCards(uid){
+  const p=resOf(uid).filter(r=>r.status==='pending');if(!p.length)return '';
+  return '<div class="card" style="margin-bottom:14px;border-color:#fde68a;background:#fffbeb"><h2>⏳ Menunggu pembayaran</h2>'+p.map(r=>'<div class="sumrow"><span><b>'+esc(r.name)+'</b> x'+r.qty+(r.payBy!=null?' · bayar sebelum '+T(r.payBy):'')+'</span><button class="primary" onclick="resumePay('+r.srvId+')">Bayar '+rp(r.fee)+'</button></div>').join('')+'<p class="muted" style="margin:8px 0 0">Porsi ditahan sementara. Jika tidak dibayar sampai batas waktu, reservasi batal otomatis dan stok kembali.</p></div>';
+}
 function vCVoucher(){
   const u=cur(),list=resOf(u.id).filter(r=>r.status==='active');
-  return '<div class="wrap"><div class="page-head"><div><h1>Voucher Saya</h1><p>Tunjukkan kode atau QR ke merchant saat mengambil makanan.</p></div></div>'+(list.length?list.map(r=>{const m=merch(r.merchantId),left=r.expiresAt-S.now;
-    return '<div class="card voucher-card" style="margin-bottom:14px"><div class="qrbox">'+qrSvg(r.id,170)+'<div class="muted" style="font-size:11px">QR (simulasi)</div></div><div><span class="tag '+(left<=10?'red':'warn')+'">Berlaku sampai '+T(r.expiresAt)+' · sisa '+dur(left)+'</span><h2 style="margin-top:8px">'+r.emoji+' '+esc(r.name)+' x'+r.qty+'</h2><div class="muted">'+esc(m.name)+' · '+esc(m.address)+'</div><div class="code" style="margin:8px 0">'+r.id+'</div><div class="sumrow"><span>Booking fee dibayar</span><b>'+rp(r.fee)+'</b></div><div class="sumrow total"><span>Sisa dibayar ke merchant</span><b>'+rp(Math.max(0,r.unit*r.qty-r.fee))+'</b></div></div></div>'}).join(''):'<div class="empty">Belum ada voucher aktif.<br><br><button class="primary" onclick="go(\'explore\')">Cari makanan diskon</button></div>')+'</div>';
+  return '<div class="wrap"><div class="page-head"><div><h1>Voucher Saya</h1><p>Tunjukkan kode atau QR ke merchant saat mengambil makanan.</p></div></div>'+pendingPayCards(u.id)+(list.length?list.map(r=>{const m=merch(r.merchantId),left=r.expiresAt-S.now;
+    return '<div class="card voucher-card" style="margin-bottom:14px"><div class="qrbox">'+qrSvg(r.id,170)+'<div class="muted" style="font-size:11px">QR (simulasi)</div></div><div><span class="tag '+(left<=10?'red':'warn')+'">Berlaku sampai '+T(r.expiresAt)+' · sisa '+dur(left)+'</span><h2 style="margin-top:8px">'+r.emoji+' '+esc(r.name)+' x'+r.qty+'</h2><div class="muted">'+esc(m.name)+' · '+esc(m.address)+'</div><div class="code" style="margin:8px 0">'+r.id+'</div><div class="sumrow"><span>Booking fee dibayar</span><b>'+rp(r.fee)+'</b></div><div class="sumrow total"><span>Sisa dibayar ke merchant</span><b>'+rp(r.remaining!=null?r.remaining:Math.max(0,r.unit*r.qty-r.fee))+'</b></div></div></div>'}).join(''):'<div class="empty">Belum ada voucher aktif.<br><br><button class="primary" onclick="go(\'explore\')">Cari makanan diskon</button></div>')+'</div>';
 }
 
 function vCHistory(){

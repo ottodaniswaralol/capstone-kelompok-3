@@ -21,6 +21,8 @@ const config = {
     serverKey: e.MIDTRANS_SERVER_KEY || '',
     clientKey: e.MIDTRANS_CLIENT_KEY || '',
     baseUrl: e.MIDTRANS_BASE_URL || 'https://app.sandbox.midtrans.com',
+    // API status transaksi (Core API): sandbox api.sandbox.midtrans.com, produksi api.midtrans.com
+    apiUrl: e.MIDTRANS_API_URL || (e.MIDTRANS_BASE_URL || 'https://app.sandbox.midtrans.com').replace('://app.', '://api.'),
     paymentExpiryMinutes: Number(e.PAYMENT_EXPIRY_MINUTES) || 15,
     webhookAllowedIps: (e.MIDTRANS_WEBHOOK_IPS || '').split(',').map((v) => v.trim()).filter(Boolean),
   },

@@ -42,11 +42,12 @@ async function runDiscountJob({ maxAttempts = 3, backoffMs = 300 } = {}) {
       try {
         const reset = await midnightResetIfNeeded();
         const expiredReservations = await reservationService.expirePendingReservations();
+        const expiredVouchers = await reservationService.expireVouchers();
         const r = await listingService.recomputeAll();
         await query("UPDATE scheduler_logs SET status = 'success', attempts = ?, finished_at = ?, listings_checked = ?, listings_updated = ?, message = ? WHERE id = ?",
           [attempt, clock.dateTimeString(), r.checked, r.updated, r.updated ? 'Diperbarui: ' + r.changes.map((c) => c.name).join(', ').slice(0, 200) : 'Tidak ada perubahan', log.insertId]);
         await query("DELETE FROM scheduler_logs WHERE started_at < ? AND status = 'success' AND listings_updated = 0 AND job = 'discount'", [clock.dateTimeString(new Date(clock.now().getTime() - 7 * 86400000))]);
-        return { ok: true, attempts: attempt, checked: r.checked, updated: r.updated, changes: r.changes, expiredReservations, reset, time: clock.timeString() };
+        return { ok: true, attempts: attempt, checked: r.checked, updated: r.updated, changes: r.changes, expiredReservations, expiredVouchers, reset, time: clock.timeString() };
       } catch (err) {
         lastErr = err;
         if (attempt < maxAttempts) await sleep(backoffMs * attempt);

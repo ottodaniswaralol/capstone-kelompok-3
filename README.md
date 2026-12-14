@@ -15,7 +15,7 @@ ngewarteg/
 ├─ backend/            API Node.js + Express
 │  ├─ src/             routes, controllers, services (diskon, jam, geo, listing), jobs (scheduler), middleware
 │  ├─ scripts/         setup-db.js, run-scheduler-once.js
-│  └─ tests/           100 tes otomatis
+│  └─ tests/           117 tes otomatis
 ├─ database/           schema.sql, seed.sql (MySQL 8 / MariaDB 10.5+)
 └─ docs/               api-contract.md, ngewarteg.postman_collection.json, catatan-sprint-minggu-7.md
 ```
@@ -79,7 +79,7 @@ Listing baru tayang 2 jam sebelum jam tutup merchant (tutup 20.30 sampai 22.00 p
 | `npm run db:setup` | Membuat database dan tabel; data awal dimuat bila tabel kosong (aman diulang) |
 | `npm run db:reset` | HAPUS semua tabel lalu buat ulang dengan data awal |
 | `npm run scheduler:once` | Menjalankan scheduler satu kali |
-| `npm test` | 100 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
+| `npm test` | 117 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
 
 Akun MySQL untuk tes harus boleh membuat database. Jangan arahkan `TEST_DB_NAME` ke database yang berisi data penting.
 
@@ -93,12 +93,15 @@ Lihat `backend/.env.example`. Yang penting: `DB_*`, `JWT_SECRET` (wajib diganti 
 - `docs/ngewarteg.postman_collection.json`: impor ke Postman (42 request dengan 67 pemeriksaan). Jalankan folder dari atas ke bawah pada database yang baru direset (`npm run db:reset`)
 - `docs/catatan-sprint-minggu-7.md`: catatan Sprint, keputusan, batasan
 
-## Cakupan Minggu 7 dan yang belum
+## Cakupan fitur
 
-Sudah memakai server: login dan registrasi, profil, listing merchant (tambah, ubah stok, jeda, tandai habis, hapus), daftar listing untuk pembeli (radius Haversine, cari, urut), diskon otomatis oleh scheduler, verifikasi merchant oleh admin.
+Semua alur utama sudah memakai server:
+- Pembeli: login/registrasi, explore dengan filter radius Haversine dari server, reservasi, bayar booking fee Rp2.000 lewat Midtrans Snap Sandbox, voucher berkode unik + QR, riwayat, rating setelah pickup.
+- Merchant: listing (tambah, ubah stok, jeda, tandai habis, hapus), diskon otomatis oleh scheduler, daftar pesanan, validasi voucher dan konfirmasi pickup.
+- Admin: verifikasi alamat (termasuk koordinat dari Google Maps) dan akun merchant, kelola status pengguna, monitoring transaksi, log aktivitas.
+- Scheduler: diskon tiap 5 menit, pembatalan reservasi yang tidak dibayar dalam 15 menit, voucher kedaluwarsa setelah 30 menit (porsi kembali ke stok), reset stok tengah malam.
 
-Sudah tersedia di backend: reservasi pembeli dan pembuatan transaksi booking fee melalui Midtrans Snap Sandbox (perlu konfigurasi key), notifikasi pembayaran terverifikasi, penerbitan kode voucher/payload QR setelah pembayaran settlement, dan pelepasan stok saat pembayaran gagal/kedaluwarsa. Frontend reservasi masih perlu dihubungkan ke endpoint baru; validasi merchant, rating, notifikasi, dan dashboard transaksi masih menjadi pekerjaan lanjutan. Lihat `docs/api-contract.md`.
-
+Belum: scan QR memakai kamera (merchant mengetik kode atau menempel isi QR) dan notifikasi push/email. Detail endpoint di `docs/api-contract.md`, alur pembayaran di `docs/implementasi-minggu-8-reservasi.md`, deploy di `docs/deploy-railway-netlify.md`.
 
 ## Konfigurasi Midtrans Sandbox (Minggu 8)
 Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` pada `backend/.env` menggunakan kredensial Sandbox. Jangan commit file `.env`. Untuk database yang sudah ada, backup dahulu lalu jalankan `database/migrations/001_reservations_payment.sql` satu kali. Database baru dibuat melalui `npm run db:setup` sudah menggunakan skema terbaru.

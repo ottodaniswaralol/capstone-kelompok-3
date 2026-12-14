@@ -2,6 +2,7 @@
 /* merchant.js: Merchant: validasi voucher, transaksi, profil usaha (FR-11, FR-12) */
 function validateCode(code){
   const mm=myMerchant();code=(code||val('vcode')).trim().toUpperCase();
+  if(code&&API.on)return apiVoucherCheck(code);
   if(!code){VAL={ok:false,msg:'Masukkan kode voucher dulu'}}
   else{
     const r=S.res.find(x=>x.id===code);
@@ -20,6 +21,7 @@ function scanSim(){
 }
 function confirmPickup(id){
   const r=S.res.find(x=>x.id===id);if(!r||r.status!=='active')return;
+  if(API.on)return apiRedeem(r.id);
   r.status='completed';r.completedAt=S.now;const m=merch(r.merchantId);
   notify(r.userId,'Pickup '+r.id+' selesai di '+m.name+'. Beri rating pengalamanmu!','voucher');
   logEv('Transaksi '+r.id+' selesai di '+m.name);VAL=null;save();render();toast('Transaksi '+r.id+' selesai');
@@ -38,7 +40,7 @@ function vMDash(){
 }
 function vMValidate(){
   const m=myMerchant(),pend=S.res.filter(r=>r.merchantId===m.id&&r.status==='active');
-  return mShell('<div class="page-head"><div><h1>Validasi Voucher</h1><p>Minta pembeli menunjukkan kode atau QR, lalu masukkan di sini.</p></div></div><div class="card"><div class="vbig"><input id="vcode" placeholder="NW-0000" aria-label="Kode voucher" autocomplete="off" onkeydown="if(event.key===\'Enter\')validateCode()"><button class="primary big-btn" onclick="validateCode()">Validasi</button></div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="soft" onclick="scanSim()">📷 Simulasi scan QR</button><span class="muted">Di versi final, tombol ini membuka kamera.</span></div><div id="vres" class="vres"></div></div>'
+  return mShell('<div class="page-head"><div><h1>Validasi Voucher</h1><p>Minta pembeli menunjukkan kode atau QR, lalu masukkan di sini.</p></div></div><div class="card"><div class="vbig"><input id="vcode" placeholder="NWT-XXXXXXXXXX" aria-label="Kode voucher" autocomplete="off" onkeydown="if(event.key===\'Enter\')validateCode()"><button class="primary big-btn" onclick="validateCode()">Validasi</button></div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="soft" onclick="scanSim()">📷 Simulasi scan QR</button><span class="muted">Isi QR voucher (NGEWARTEG:kode) juga bisa ditempel di kolom kode.</span></div><div id="vres" class="vres"></div></div>'
   +'<div class="card" style="margin-top:16px"><h2>Menunggu pickup ('+pend.length+')</h2>'+(pend.length?pend.map(r=>'<div class="sumrow"><span><b>'+r.id+'</b> · '+esc(r.name)+' x'+r.qty+' · '+esc(user(r.userId).name)+'</span><span><span class="tag warn">sampai '+T(r.expiresAt)+'</span> <button class="soft" onclick="document.getElementById(\'vcode\').value=\''+r.id+'\';validateCode()">Pakai kode</button></span></div>').join(''):'<p class="muted">Belum ada pesanan menunggu pickup.</p>')+'</div>');
 }
 function renderVal(){
@@ -46,7 +48,7 @@ function renderVal(){
   if(!VAL){el.innerHTML='';return}
   if(!VAL.ok){el.innerHTML='<div class="card" style="border-color:#fecaca;margin-top:14px"><span class="tag red">✖ '+esc(VAL.msg)+'</span><p class="muted">Periksa kembali kode pada voucher pembeli.</p></div>';return}
   const r=S.res.find(x=>x.id===VAL.id),b=user(r.userId);
-  el.innerHTML='<div class="card" style="border-color:#bbf7d0;margin-top:14px"><span class="tag">✔ Voucher valid</span><h2 style="margin-top:10px">'+r.emoji+' '+esc(r.name)+'</h2><p>'+r.qty+' porsi · '+esc(b.name)+' · berlaku sampai '+T(r.expiresAt)+'</p><div class="sumrow"><span>Booking fee sudah dibayar</span><b>'+rp(r.fee)+'</b></div><div class="sumrow total"><span>Tagih sisa pembayaran</span><b>'+rp(Math.max(0,r.unit*r.qty-r.fee))+'</b></div><button class="primary big-btn" style="margin-top:12px;width:100%" onclick="confirmPickup(\''+r.id+'\')">Konfirmasi pickup</button></div>';
+  el.innerHTML='<div class="card" style="border-color:#bbf7d0;margin-top:14px"><span class="tag">✔ Voucher valid</span><h2 style="margin-top:10px">'+r.emoji+' '+esc(r.name)+'</h2><p>'+r.qty+' porsi · '+esc(b.name)+' · berlaku sampai '+T(r.expiresAt)+'</p><div class="sumrow"><span>Booking fee sudah dibayar</span><b>'+rp(r.fee)+'</b></div><div class="sumrow total"><span>Tagih sisa pembayaran</span><b>'+rp(r.remaining!=null?r.remaining:Math.max(0,r.unit*r.qty-r.fee))+'</b></div><button class="primary big-btn" style="margin-top:12px;width:100%" onclick="confirmPickup(\''+r.id+'\')">Konfirmasi pickup</button></div>';
 }
 function vMTrans(){
   const m=myMerchant();let list=S.res.filter(r=>r.merchantId===m.id).slice().reverse();if(MF.status!=='all')list=list.filter(r=>r.status===MF.status);

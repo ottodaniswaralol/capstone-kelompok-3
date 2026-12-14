@@ -1,6 +1,6 @@
 # API Contract ngeWARteg (Minggu 8 – Reservasi & Booking Fee)
 
-Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 100 tes otomatis backend dan 42 request / 67 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
+Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 117 tes otomatis backend dan 67 request / 105 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
 
 - **Base URL (lokal):** `http://localhost:3000/api`
 - **Format:** JSON (`Content-Type: application/json`), UTF-8
@@ -50,6 +50,17 @@ Semua galat berbentuk sama:
 | POST | `/reservations` | consumer | Menahan stok dan membuat pembayaran booking fee Rp2.000 | FR-08 |
 | GET | `/reservations` | consumer | Riwayat reservasi milik pembeli | FR-08 |
 | GET | `/reservations/:id` | consumer | Detail reservasi dan voucher jika sudah terbit | FR-08/09 |
+| POST | `/reservations/:id/check` | consumer | Cek status pembayaran langsung ke Midtrans (cadangan webhook) | FR-08/09 |
+| GET | `/payments/config` | publik | Client key dan URL `snap.js` untuk frontend | FR-08 |
+| POST | `/reservations/:id/rating` | consumer | Rating 1–5 dan feedback setelah pickup | FR-13 |
+| GET | `/merchant/reservations` | merchant | Pesanan lunas milik merchant | FR-11/12 |
+| POST | `/merchant/vouchers/check` | merchant | Cek kode voucher (`{code}`) | FR-11 |
+| POST | `/merchant/vouchers/redeem` | merchant | Konfirmasi pickup, voucher dipakai | FR-11/12 |
+| GET | `/admin/users` | admin | Daftar pengguna | FR-14 |
+| PATCH | `/admin/merchants/:id/address` | admin | Validasi alamat; opsional `coordinates: "lat, lng"` (atau `lat`, `lng`) dari Google Maps | FR-14 / T-05 |
+| PATCH | `/admin/users/:id/status` | admin | Aktif/nonaktif akun (`{isActive}`) | FR-14 |
+| GET | `/admin/reservations` | admin | Semua transaksi | FR-14 |
+| GET | `/admin/activity` | admin | Log aktivitas terbaru | FR-14 |
 | POST | `/payments/midtrans/notification` | Midtrans webhook | Verifikasi signature, update pembayaran, terbitkan voucher | FR-08/09 |
 | GET | `/merchant/listings` | merchant | Listing milik merchant | FR-05 |
 | POST | `/merchant/listings` | merchant | Tambah listing | FR-05 |
@@ -228,11 +239,17 @@ Contoh harga makanan Rp16.000:
 Respons `201` memuat `reservationId`, `orderId`, `payment.token`, `payment.redirectUrl`, dan rincian harga. Status awal `pending`. Voucher belum diterbitkan pada tahap ini.
 
 ### `GET /reservations` dan `GET /reservations/:id`
-Hanya menampilkan reservasi milik pembeli yang sedang login. Data voucher akan tersedia setelah pembayaran terkonfirmasi.
+Hanya menampilkan reservasi milik pembeli yang sedang login. Data voucher (`voucherCode`, `qrPayload`, `validUntil`, `voucherStatus`) tersedia setelah pembayaran terkonfirmasi. Item juga memuat `paymentToken`, `paymentUrl`, dan `paymentExpiresAt` agar pembayaran yang belum selesai bisa dilanjutkan, serta `emoji`, `merchantId`, `merchantName`, `merchantAddress`.
+
+### `POST /reservations/:id/check`
+Bila status masih `pending`, server memanggil API status Midtrans (`GET /v2/{order_id}/status`) dan menerapkan hasilnya seperti webhook. Respons sama dengan `GET /reservations/:id`. Dipakai frontend tiap 5 detik selama menunggu pembayaran.
+
+### `GET /payments/config`
+`{ "enabled": true, "clientKey": "SB-Mid-client-...", "snapJsUrl": "https://app.sandbox.midtrans.com/snap/snap.js" }`. Server key tidak pernah dikirim.
 
 ### Midtrans Snap Sandbox
 Isi `MIDTRANS_SERVER_KEY` pada `backend/.env`. `POST /payments/midtrans/notification` memverifikasi `signature_key` menggunakan SHA-512 sebelum memperbarui status. Status `settlement` (atau `capture` dengan fraud status `accept`) menandai reservasi paid dan menerbitkan kode voucher serta payload QR. Notifikasi gagal/batal/kedaluwarsa melepaskan stok.
 
-Reservasi pending dilepaskan stoknya saat melewati `PAYMENT_EXPIRY_MINUTES`, diperiksa oleh scheduler. Untuk database yang sudah ada, jalankan migrasi `database/migrations/001_reservations_payment.sql` satu kali setelah backup. Database baru memperoleh struktur dari `database/schema.sql`.
+Reservasi pending dilepaskan stoknya saat melewati `PAYMENT_EXPIRY_MINUTES` (dihitung dari jam server aplikasi), diperiksa oleh scheduler. Voucher berlaku 30 menit setelah lunas, tidak melewati jam tutup listing. Untuk database yang sudah ada, jalankan migrasi `database/migrations/001_reservations_payment.sql` satu kali setelah backup. Database baru memperoleh struktur dari `database/schema.sql`.
 
 **Catatan:** URL Snap, webhook, dan callback perlu diverifikasi di akun Midtrans Sandbox tim. Tanpa `MIDTRANS_SERVER_KEY`, endpoint reservasi mengembalikan `503 PAYMENT_NOT_CONFIGURED` dan stok dilepas kembali.
