@@ -1,6 +1,6 @@
 # API Contract ngeWARteg (Minggu 8 – Reservasi & Booking Fee)
 
-Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 117 tes otomatis backend dan 67 request / 105 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
+Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 124 tes otomatis backend dan 67 request / 105 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
 
 - **Base URL (lokal):** `http://localhost:3000/api`
 - **Format:** JSON (`Content-Type: application/json`), UTF-8
@@ -56,6 +56,9 @@ Semua galat berbentuk sama:
 | GET | `/merchant/reservations` | merchant | Pesanan lunas milik merchant | FR-11/12 |
 | POST | `/merchant/vouchers/check` | merchant | Cek kode voucher (`{code}`) | FR-11 |
 | POST | `/merchant/vouchers/redeem` | merchant | Konfirmasi pickup, voucher dipakai | FR-11/12 |
+| GET | `/listings/:id/image` | publik | Foto makanan (PNG/JPEG, cache panjang, boleh lintas domain) | FR-05 |
+| PUT | `/merchant/listings/:id/image` | merchant | Unggah/ganti foto: body biner, `Content-Type: image/png` atau `image/jpeg`, maks. 2 MB | FR-05 |
+| DELETE | `/merchant/listings/:id/image` | merchant | Hapus foto (ikon dipakai kembali) | FR-05 |
 | GET | `/admin/users` | admin | Daftar pengguna | FR-14 |
 | PATCH | `/admin/merchants/:id/address` | admin | Validasi alamat; opsional `coordinates: "lat, lng"` (atau `lat`, `lng`) dari Google Maps | FR-14 / T-05 |
 | PATCH | `/admin/users/:id/status` | admin | Aktif/nonaktif akun (`{isActive}`) | FR-14 |
@@ -253,3 +256,9 @@ Isi `MIDTRANS_SERVER_KEY` pada `backend/.env`. `POST /payments/midtrans/notifica
 Reservasi pending dilepaskan stoknya saat melewati `PAYMENT_EXPIRY_MINUTES` (dihitung dari jam server aplikasi), diperiksa oleh scheduler. Voucher berlaku 30 menit setelah lunas, tidak melewati jam tutup listing. Untuk database yang sudah ada, jalankan migrasi `database/migrations/001_reservations_payment.sql` satu kali setelah backup. Database baru memperoleh struktur dari `database/schema.sql`.
 
 **Catatan:** URL Snap, webhook, dan callback perlu diverifikasi di akun Midtrans Sandbox tim. Tanpa `MIDTRANS_SERVER_KEY`, endpoint reservasi mengembalikan `503 PAYMENT_NOT_CONFIGURED` dan stok dilepas kembali.
+
+## Foto makanan
+- Listing memiliki `imageUrl` (relatif terhadap base API, mis. `/listings/1/image?v=20261214092653933`) atau `null` bila belum ada foto. Ikon (`emoji`) tetap ada dan dipakai bila tidak ada foto.
+- Jenis file diperiksa dari isinya (magic bytes): selain PNG/JPEG ditolak `415 IMAGE_TYPE_NOT_ALLOWED`; lebih dari 2 MB ditolak `413`.
+- Foto disimpan di tabel `listing_images` (MySQL), bukan di disk server, agar tidak hilang saat Railway deploy ulang. Frontend memperkecil foto (sisi terpanjang 1000 px, JPEG) sebelum diunggah.
+- Database lama otomatis dilengkapi kolom `listings.image_updated_at` saat backend menyala (`scripts/lib/setupDb.js`).

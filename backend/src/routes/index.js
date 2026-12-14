@@ -23,6 +23,7 @@ router.get('/health', h(system.health));
 router.get('/time', system.time);
 router.get('/listings', h(listings.listPublic));
 router.get('/listings/:id', h(listings.getPublic));
+router.get('/listings/:id/image', h(listings.getImage));
 
 /* ---- reservasi pembeli dan notifikasi Midtrans ---- */
 router.get('/payments/config', reservations.paymentConfig);
@@ -57,6 +58,8 @@ m.get('/listings', h(listings.listMine));
 m.post('/listings', h(listings.createMine));
 m.patch('/listings/:id', h(listings.updateMine));
 m.delete('/listings/:id', h(listings.removeMine));
+m.put('/listings/:id/image', express.raw({ type: ['image/png', 'image/jpeg'], limit: '3mb' }), h(listings.putImage));
+m.delete('/listings/:id/image', h(listings.deleteImage));
 m.patch('/profile', h(merchant.updateProfile));
 m.get('/reservations', h(reservations.merchantList));
 m.post('/vouchers/check', h(reservations.voucherCheck));

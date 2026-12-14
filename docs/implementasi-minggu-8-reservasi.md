@@ -55,7 +55,7 @@ Database baru dapat dibuat dengan `npm run db:setup` memakai `database/schema.sq
 - Admin mengisi koordinat lokasi dari Google Maps saat validasi alamat (`coordinates: "-6.2263, 106.8530"`), dipakai untuk perhitungan jarak.
 - Koleksi Postman diperbarui: 67 request, 105 pemeriksaan (folder 07–09 untuk reservasi, voucher, admin).
 - Notifikasi di frontend dibentuk dari perubahan status data server saat sinkronisasi (pesanan baru, pickup selesai, voucher kedaluwarsa).
-- Tes: `tests/orders.test.js` (7 tes). Total `npm test`: 117 tes lolos.
+- Tes: `tests/orders.test.js` (7 tes). Total `npm test`: 124 tes lolos.
 
 ## Batas implementasi saat ini
 - Scan QR memakai kamera belum ada; merchant mengetik kode atau menempel isi QR.

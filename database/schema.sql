@@ -65,6 +65,7 @@ CREATE TABLE IF NOT EXISTS listings (
   state          ENUM('upcoming','live','soldout','paused','closed') NOT NULL DEFAULT 'upcoming',
   discount_pct   TINYINT UNSIGNED NULL,
   discount_price INT UNSIGNED  NULL,
+  image_updated_at DATETIME(3) NULL,
   created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
@@ -74,6 +75,18 @@ CREATE TABLE IF NOT EXISTS listings (
   CONSTRAINT ck_listings_price CHECK (normal_price > 0),
   CONSTRAINT ck_listings_initial CHECK (initial_stock > 0),
   CONSTRAINT ck_listings_pct CHECK (discount_pct IS NULL OR discount_pct BETWEEN 1 AND 90)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Foto makanan (opsional). Disimpan terpisah agar query listing tidak ikut memuat data gambar.
+CREATE TABLE IF NOT EXISTS listing_images (
+  listing_id   BIGINT UNSIGNED NOT NULL,
+  mime         VARCHAR(20)     NOT NULL,
+  data         MEDIUMBLOB      NOT NULL,
+  size_bytes   INT UNSIGNED    NOT NULL,
+  updated_at   DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (listing_id),
+  CONSTRAINT fk_listing_images_listing FOREIGN KEY (listing_id) REFERENCES listings(id) ON DELETE CASCADE,
+  CONSTRAINT ck_listing_images_mime CHECK (mime IN ('image/png','image/jpeg'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------- Scheduler ----------

@@ -29,6 +29,8 @@ function toDto(r, nowMin = clock.minuteOfDay()) {
     remainingMinutes: remaining,
     nextDiscount: r.state === 'live' ? discount.nextDiscount(remaining) : null,
     distanceKm: r.distance_km != null ? Math.round(r.distance_km * 100) / 100 : null,
+    // URL relatif terhadap base API; ?v= berubah setiap foto diganti agar cache browser ikut berganti
+    imageUrl: r.image_updated_at ? '/listings/' + r.id + '/image?v=' + String(r.image_updated_at).replace(/\D/g, '') : null,
   };
 }
 

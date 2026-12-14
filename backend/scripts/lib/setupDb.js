@@ -5,7 +5,18 @@ const path = require('path');
 const mysql = require('mysql2/promise');
 
 const DB_DIR = path.resolve(__dirname, '../../../database');
-const TABLES = ['ratings', 'transactions', 'vouchers', 'reservations', 'activity_logs', 'scheduler_logs', 'app_meta', 'listings', 'merchants', 'users'];
+const TABLES = ['ratings', 'transactions', 'vouchers', 'reservations', 'activity_logs', 'scheduler_logs', 'app_meta', 'listing_images', 'listings', 'merchants', 'users'];
+
+/** Migrasi otomatis untuk database lama (mis. MySQL Railway yang dibuat sebelum kolom ini ada). */
+const COLUMN_MIGRATIONS = [
+  ['listings', 'image_updated_at', 'ALTER TABLE listings ADD COLUMN image_updated_at DATETIME(3) NULL AFTER discount_price'],
+];
+async function migrateColumns(conn, database) {
+  for (const [table, column, sql] of COLUMN_MIGRATIONS) {
+    const [rows] = await conn.query('SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?', [database, table, column]);
+    if (!rows.length) await conn.query(sql);
+  }
+}
 
 async function setupDb(cfg, { fresh = false, seed = true } = {}) {
   const { host, port, user, password, database } = cfg;
@@ -21,6 +32,7 @@ async function setupDb(cfg, { fresh = false, seed = true } = {}) {
       await conn.query('SET FOREIGN_KEY_CHECKS = 1');
     }
     await conn.query(fs.readFileSync(path.join(DB_DIR, 'schema.sql'), 'utf8'));
+    await migrateColumns(conn, database);
     const [[{ n }]] = await conn.query('SELECT COUNT(*) AS n FROM users');
     let seeded = false;
     if (seed && n === 0) {

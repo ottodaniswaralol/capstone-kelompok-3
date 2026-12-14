@@ -14,6 +14,13 @@ function impactCard(uid){
   return '<div class="card impact"><h2>Dampakmu 🌍</h2><div class="grid g3"><div><b>'+im.porsi+'</b><div class="muted">porsi diselamatkan</div></div><div><b>'+rp(im.hemat)+'</b><div class="muted">total hemat</div></div><div><b>'+im.merchants+'</b><div class="muted">merchant terbantu</div></div></div><div style="margin-top:10px">'+ach.map(a=>'<span class="badge-ach '+(im.porsi>=a[1]?'':'off')+'">'+a[0]+' <small class="muted">'+a[1]+' porsi</small></span>').join('')+'</div></div>';
 }
 
+/* gambar makanan: foto dari merchant bila ada (ikon tetap tampil sebagai lencana), selain itu ikon saja */
+function foodThumb(l,style){
+  const has=!!l.img;
+  return '<div class="food-thumb'+(has?' has-img':'')+'"'+(style?' style="'+style+'"':'')+(has?'':' aria-hidden="true"')+'>'
+    +(has?'<img src="'+esc(l.img)+'" alt="Foto '+esc(l.name)+'" loading="lazy" onerror="this.parentNode.classList.remove(\'has-img\');this.remove()">':'')
+    +'<span class="ico">'+l.emoji+'</span></div>';
+}
 const statusTag=s=>({active:'<span class="tag warn">Menunggu pickup</span>',completed:'<span class="tag">Selesai</span>',expired:'<span class="tag gray">Expired</span>',pending:'<span class="tag warn">Menunggu bayar</span>',failed:'<span class="tag red">Bayar gagal</span>',cancelled:'<span class="tag gray">Dibatalkan</span>'}[s]||'');
 const mStatusTag=s=>({active:'<span class="tag">Aktif</span>',review:'<span class="tag warn">Review</span>',rejected:'<span class="tag red">Ditolak</span>'}[s]);
 function avgRating(mid){const r=S.res.filter(x=>x.merchantId===mid&&x.rating);return r.length?(r.reduce((a,x)=>a+x.rating.score,0)/r.length).toFixed(1):null}
@@ -89,7 +96,7 @@ function modalDetail(){
   }
   const urg=live?(i.rem<=30?'<span class="tag red">⏰ Tutup '+dur(i.rem)+' lagi</span>':'<span class="tag gray">Tutup '+T(l.close)+' · '+dur(i.rem)+' lagi</span>'):'';
   const max=Math.max(1,Math.min(3,l.stock));
-  return stepper(0)+'<div class="grid g2" style="align-items:start"><div class="food-thumb" style="height:200px;font-size:80px" aria-hidden="true">'+l.emoji+'</div><div><div class="badges">'+urg+(live?'<span class="tag '+(l.stock<=2?'red':'')+'">'+(l.stock<=2?'Tinggal ':'Sisa ')+l.stock+' porsi</span>':'<span class="tag red">Tidak tersedia</span>')+'</div><h2 style="margin:8px 0 2px">'+esc(l.name)+'</h2><div class="muted">'+esc(m.name)+' • '+km(dist(m))+'</div><div class="muted">📍 '+esc(m.address)+'</div><div class="price-row" style="margin:10px 0"><div><span class="old">'+rp(l.normal)+'</span><div class="price">'+rp(i.price)+'</div></div>'+(live?'<span class="disc">-'+i.pct+'%</span>':'')+'</div><p>'+esc(l.note||'')+'</p>'+(i.next?'<div class="hint">📈 Diskon naik jadi '+i.next.pct+'% dalam '+dur(i.next.inMin)+'</div>':live?'<div class="hint">🔥 Diskon sudah maksimal</div>':'')+'</div></div>'
+  return stepper(0)+'<div class="grid g2" style="align-items:start">'+foodThumb(l,'height:200px;font-size:80px')+'<div><div class="badges">'+urg+(live?'<span class="tag '+(l.stock<=2?'red':'')+'">'+(l.stock<=2?'Tinggal ':'Sisa ')+l.stock+' porsi</span>':'<span class="tag red">Tidak tersedia</span>')+'</div><h2 style="margin:8px 0 2px">'+esc(l.name)+'</h2><div class="muted">'+esc(m.name)+' • '+km(dist(m))+'</div><div class="muted">📍 '+esc(m.address)+'</div><div class="price-row" style="margin:10px 0"><div><span class="old">'+rp(l.normal)+'</span><div class="price">'+rp(i.price)+'</div></div>'+(live?'<span class="disc">-'+i.pct+'%</span>':'')+'</div><p>'+esc(l.note||'')+'</p>'+(i.next?'<div class="hint">📈 Diskon naik jadi '+i.next.pct+'% dalam '+dur(i.next.inMin)+'</div>':live?'<div class="hint">🔥 Diskon sudah maksimal</div>':'')+'</div></div>'
   +(live?'<div class="qtyrow"><b>Jumlah porsi</b><button class="mini" onclick="setQty(-1)" aria-label="Kurangi">−</button><b style="font-size:20px">'+Math.min(M.qty,max)+'</b><button class="mini" onclick="setQty(1)" aria-label="Tambah">+</button><span class="muted">Total '+rp(i.price*Math.min(M.qty,max))+' · maks. '+max+' porsi</span></div><button class="primary big-btn" style="width:100%" onclick="toFee()">'+(u?'Lanjut ke booking fee':'Masuk untuk reservasi')+'</button>':'<div class="warnbox" style="margin-top:12px">Penawaran ini sudah tidak tersedia (habis, dijeda, atau lewat jam tutup).</div>');
 }
 function modalAddressReview(){

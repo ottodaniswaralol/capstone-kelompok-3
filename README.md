@@ -15,7 +15,7 @@ ngewarteg/
 ├─ backend/            API Node.js + Express
 │  ├─ src/             routes, controllers, services (diskon, jam, geo, listing), jobs (scheduler), middleware
 │  ├─ scripts/         setup-db.js, run-scheduler-once.js
-│  └─ tests/           117 tes otomatis
+│  └─ tests/           124 tes otomatis
 ├─ database/           schema.sql, seed.sql (MySQL 8 / MariaDB 10.5+)
 └─ docs/               api-contract.md, ngewarteg.postman_collection.json, catatan-sprint-minggu-7.md
 ```
@@ -79,7 +79,7 @@ Listing baru tayang 2 jam sebelum jam tutup merchant (tutup 20.30 sampai 22.00 p
 | `npm run db:setup` | Membuat database dan tabel; data awal dimuat bila tabel kosong (aman diulang) |
 | `npm run db:reset` | HAPUS semua tabel lalu buat ulang dengan data awal |
 | `npm run scheduler:once` | Menjalankan scheduler satu kali |
-| `npm test` | 117 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
+| `npm test` | 124 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
 
 Akun MySQL untuk tes harus boleh membuat database. Jangan arahkan `TEST_DB_NAME` ke database yang berisi data penting.
 
@@ -97,7 +97,7 @@ Lihat `backend/.env.example`. Yang penting: `DB_*`, `JWT_SECRET` (wajib diganti 
 
 Semua alur utama sudah memakai server:
 - Pembeli: login/registrasi, explore dengan filter radius Haversine dari server, reservasi, bayar booking fee Rp2.000 lewat Midtrans Snap Sandbox, voucher berkode unik + QR, riwayat, rating setelah pickup.
-- Merchant: listing (tambah, ubah stok, jeda, tandai habis, hapus), diskon otomatis oleh scheduler, daftar pesanan, validasi voucher dan konfirmasi pickup.
+- Merchant: listing (tambah, ubah stok, jeda, tandai habis, hapus, unggah foto makanan PNG/JPEG), diskon otomatis oleh scheduler, daftar pesanan, validasi voucher dan konfirmasi pickup.
 - Admin: verifikasi alamat (termasuk koordinat dari Google Maps) dan akun merchant, kelola status pengguna, monitoring transaksi, log aktivitas.
 - Scheduler: diskon tiap 5 menit, pembatalan reservasi yang tidak dibayar dalam 15 menit, voucher kedaluwarsa setelah 30 menit (porsi kembali ke stok), reset stok tengah malam.
 

@@ -90,4 +90,28 @@ async function removeMine(req, res) {
   res.status(204).end();
 }
 
-module.exports = { listPublic, getPublic, listMine, createMine, updateMine, removeMine };
+/* ---- foto makanan ---- */
+const imageService = require('../services/image.service');
+const idOr404 = (req) => {
+  const id = int(req.params.id, { min: 1 });
+  if (!id) throw new HttpError(404, 'LISTING_NOT_FOUND', 'Listing tidak ditemukan');
+  return id;
+};
+async function putImage(req, res) {
+  res.json({ item: await imageService.put(req.merchant.id, idOr404(req), req.body, req.user.id) });
+}
+async function deleteImage(req, res) {
+  res.json({ item: await imageService.remove(req.merchant.id, idOr404(req)) });
+}
+async function getImage(req, res) {
+  const img = await imageService.get(idOr404(req));
+  res.set({
+    'Content-Type': img.mime,
+    'Cache-Control': 'public, max-age=31536000, immutable',
+    // frontend (Netlify) berada di domain lain: izinkan gambar ditampilkan lintas domain
+    'Cross-Origin-Resource-Policy': 'cross-origin',
+  });
+  res.send(img.data);
+}
+
+module.exports = { listPublic, getPublic, listMine, createMine, updateMine, removeMine, putImage, deleteImage, getImage };

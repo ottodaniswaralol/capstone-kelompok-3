@@ -2162,3 +2162,12 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#667085;ba
   }
 
 }
+
+/* foto makanan dari merchant */
+.food-thumb{position:relative;overflow:hidden}
+.food-thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.food-thumb.has-img .ico{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:20px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.upcoming-icon{overflow:hidden}.upcoming-icon img{width:100%;height:100%;object-fit:cover}
+.lthumb{width:40px;height:40px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px}
+.photo-prev{display:block;width:140px;height:96px;object-fit:cover;border-radius:10px;margin-top:8px;border:1px solid var(--line)}
+.photo-prev[hidden]{display:none}

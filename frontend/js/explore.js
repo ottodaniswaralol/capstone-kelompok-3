@@ -9,7 +9,7 @@ function foodCard(l){
   const nx=i.next?'<div class="hint">📈 Diskon naik jadi '+i.next.pct+'% dalam '+dur(i.next.inMin)+'</div>':'<div class="hint">🔥 Diskon sudah maksimal</div>';
 
   return '<div class="card food-card">'+
-    '<div class="food-thumb" aria-hidden="true">'+l.emoji+'</div>'+
+    foodThumb(l)+
     '<div class="badges">'+urg+stk+'</div>'+
     '<div><strong>'+esc(l.name)+'</strong><div class="muted">'+esc(m.name)+' • '+km(dist(m))+'</div></div>'+
     '<div class="price-row"><div><span class="old">'+rp(l.normal)+'</span><div class="price">'+rp(i.price)+'</div></div><span class="disc">-'+i.pct+'%</span></div>'+
@@ -90,7 +90,7 @@ function exploreRes(){
             '<div class="upcoming-list">'+
               up.map(l=>
                 '<div class="upcoming-row">'+
-                  '<div class="upcoming-icon">'+l.emoji+'</div>'+
+                  '<div class="upcoming-icon">'+(l.img?'<img src="'+esc(l.img)+'" alt="" loading="lazy">':l.emoji)+'</div>'+
                   '<div class="upcoming-info">'+
                     '<strong>'+esc(l.name)+'</strong>'+
                     '<span>'+esc(merch(l.merchantId).name)+'</span>'+

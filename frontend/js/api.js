@@ -62,7 +62,7 @@ function upsertMerchant(o){
 }
 function upsertUser(o){const c=S.users.find(u=>u.id===o.id);if(c)return Object.assign(c,o);S.users.push(o);return o}
 function mapListing(d,merchantId){
-  return {id:'l'+d.id,merchantId,name:d.name,emoji:d.emoji,normal:d.normalPrice,stock:d.stock,_srvStock:d.stock,initial:d.initialStock,close:hhmmMin(d.closeTime),note:d.note||'',active:d.isActive,
+  return {id:'l'+d.id,merchantId,name:d.name,emoji:d.emoji,img:d.imageUrl?API.base+d.imageUrl:null,normal:d.normalPrice,stock:d.stock,_srvStock:d.stock,initial:d.initialStock,close:hhmmMin(d.closeTime),note:d.note||'',active:d.isActive,
     srv:{state:d.state,discountPct:d.discountPct,price:d.price}};
 }
 /* reservasi server -> bentuk data frontend. Status tampilan: pending (menunggu bayar), active (voucher aktif),
@@ -260,6 +260,16 @@ async function apiCheckPay(quiet){
 function resumePay(srvId){
   const r=S.res.find(x=>x.srvId===srvId);if(!r)return;
   M={type:'detail',id:r.listingId,step:'paying',qty:r.qty,srvId:r.srvId,token:r.token,payUrl:r.payUrl};renderModal();openSnap();
+}
+
+/* ---------- merchant: foto makanan (PUT biner image/jpeg) ---------- */
+async function apiUploadPhoto(listingId,blob){
+  let res;
+  try{res=await fetch(API.base+'/merchant/listings/'+rid(listingId)+'/image',{method:'PUT',headers:{Authorization:'Bearer '+API.token,'Content-Type':blob.type},body:blob})}
+  catch(e){throw new Error('Server tidak dapat dihubungi. Pastikan backend berjalan.')}
+  let data=null;try{data=await res.json()}catch(e){}
+  if(!res.ok)throw new Error((data&&data.error&&data.error.message)||('Unggah foto gagal ('+res.status+')'));
+  return data;
 }
 
 /* ---------- merchant: validasi voucher ---------- */
