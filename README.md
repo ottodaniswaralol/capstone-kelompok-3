@@ -15,7 +15,7 @@ ngewarteg/
 ├─ backend/            API Node.js + Express
 │  ├─ src/             routes, controllers, services (diskon, jam, geo, listing), jobs (scheduler), middleware
 │  ├─ scripts/         setup-db.js, run-scheduler-once.js
-│  └─ tests/           124 tes otomatis
+│  └─ tests/           125 tes otomatis
 ├─ database/           schema.sql, seed.sql (MySQL 8 / MariaDB 10.5+)
 └─ docs/               api-contract.md, ngewarteg.postman_collection.json, catatan-sprint-minggu-7.md
 ```
@@ -79,7 +79,7 @@ Listing baru tayang 2 jam sebelum jam tutup merchant (tutup 20.30 sampai 22.00 p
 | `npm run db:setup` | Membuat database dan tabel; data awal dimuat bila tabel kosong (aman diulang) |
 | `npm run db:reset` | HAPUS semua tabel lalu buat ulang dengan data awal |
 | `npm run scheduler:once` | Menjalankan scheduler satu kali |
-| `npm test` | 124 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
+| `npm test` | 125 tes otomatis (memakai database `TEST_DB_NAME`, dihapus dan dibuat ulang) |
 
 Akun MySQL untuk tes harus boleh membuat database. Jangan arahkan `TEST_DB_NAME` ke database yang berisi data penting.
 
@@ -101,7 +101,7 @@ Semua alur utama sudah memakai server:
 - Admin: verifikasi alamat (termasuk koordinat dari Google Maps) dan akun merchant, kelola status pengguna, monitoring transaksi, log aktivitas.
 - Scheduler: diskon tiap 5 menit, pembatalan reservasi yang tidak dibayar dalam 15 menit, voucher kedaluwarsa setelah 30 menit (porsi kembali ke stok), reset stok tengah malam.
 
-Belum: scan QR memakai kamera (merchant mengetik kode atau menempel isi QR) dan notifikasi push/email. Detail endpoint di `docs/api-contract.md`, alur pembayaran di `docs/implementasi-minggu-8-reservasi.md`, deploy di `docs/deploy-railway-netlify.md`.
+Belum: scan QR memakai kamera (merchant mengetik kode atau menempel isi QR) dan notifikasi push/email. Detail endpoint di `docs/api-contract.md`, alur pembayaran di `docs/implementasi-minggu-8-reservasi.md`, aturan booking fee no-show di `docs/keputusan-booking-fee.md`, deploy di `docs/deploy-railway-netlify.md`.
 
 ## Konfigurasi Midtrans Sandbox (Minggu 8)
 Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` pada `backend/.env` menggunakan kredensial Sandbox. Jangan commit file `.env`. Untuk database yang sudah ada, backup dahulu lalu jalankan `database/migrations/001_reservations_payment.sql` satu kali. Database baru dibuat melalui `npm run db:setup` sudah menggunakan skema terbaru.

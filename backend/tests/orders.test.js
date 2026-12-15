@@ -143,4 +143,36 @@ describe('validasi voucher, kedaluwarsa, rating, dan admin (FR-11 s.d. FR-14)', 
     const act = await api().get('/api/admin/activity').set(bearer(admin));
     assert.match(act.body.items[0].action, /koordinat -6.2263, 106.853/);
   });
+
+  test('keuangan booking fee: hangus -> pendapatan platform, pickup -> diteruskan ke merchant, aktif -> ditahan', async () => {
+    const admin = await login('ghefa@admin.com');
+    const [l] = await db.query("SELECT id FROM listings WHERE name = 'Paket Nasi Ayam'");
+    const pay = async () => {
+      const r = await api().post('/api/reservations').set(bearer(buyer)).send({ listingId: l.id, qty: 1 });
+      const n = await api().post('/api/payments/midtrans/notification').send(notif(r.body.orderId));
+      return n.body.voucherCode;
+    };
+    const done = await pay();
+    await api().post('/api/merchant/vouchers/redeem').set(bearer(bahari)).send({ code: done });
+    await pay(); // tidak diambil
+    clock.pin('2026-10-22T20:16:00+07:00');
+    await runDiscountJob(); // voucher kedua kedaluwarsa
+    await pay(); // masih aktif
+    let f = (await api().get('/api/admin/finance').set(bearer(admin))).body;
+    assert.deepEqual(f.platformRevenue, { count: 1, amount: 2000 });
+    assert.deepEqual(f.toMerchant, { count: 1, amount: 2000 });
+    assert.deepEqual(f.held, { count: 1, amount: 2000 });
+    assert.equal(f.toMerchantByMerchant[0].merchantName, 'Warteg Bahari');
+    assert.match(f.policy, /hangus dan menjadi pendapatan platform/);
+    // reset 00.00: voucher yang masih aktif ikut hangus ke platform
+    clock.pin('2026-10-23T00:05:00+07:00');
+    await runDiscountJob();
+    f = (await api().get('/api/admin/finance').set(bearer(admin))).body;
+    assert.deepEqual(f.platformRevenue, { count: 2, amount: 4000 });
+    assert.deepEqual(f.held, { count: 0, amount: 0 });
+    const act = (await api().get('/api/admin/activity').set(bearer(admin))).body.items.map((a) => a.action).join(' | ');
+    assert.match(act, /Reset 00\.00: 1 voucher aktif berakhir, booking fee Rp2\.000 hangus menjadi pendapatan platform/);
+    assert.match(act, /kedaluwarsa \(tidak diambil\): booking fee hangus menjadi pendapatan platform/);
+    assert.equal((await api().get('/api/admin/finance').set(bearer(buyer))).status, 403);
+  });
 });

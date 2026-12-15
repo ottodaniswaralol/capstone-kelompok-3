@@ -87,7 +87,7 @@ function resNotify(prev,u){
     const a=prev[r.srvId];
     if(u.role==='consumer'){
       if(a==='active'&&r.status==='completed')notify(u.id,'Pickup '+r.id+' selesai di '+merch(r.merchantId).name+'. Beri rating pengalamanmu!','voucher');
-      else if(a==='active'&&r.status==='expired')notify(u.id,'Voucher '+r.id+' kedaluwarsa. Booking fee tidak dikembalikan.','voucher');
+      else if(a==='active'&&r.status==='expired')notify(u.id,'Voucher '+r.id+' kedaluwarsa karena tidak diambil. Booking fee '+rp(r.fee)+' hangus (tidak dikembalikan).','voucher');
       else if(a==='active'&&r.status==='active'&&r.expiresAt!=null&&r.expiresAt-S.now<=10&&!prev['w'+r.srvId])notify(u.id,'Voucher '+r.id+' kedaluwarsa dalam '+Math.max(0,r.expiresAt-S.now)+' menit','voucher');
     }else if(u.role==='merchant'){
       if(!a&&r.status==='active')notify(u.id,'Pesanan baru '+r.id+': '+r.name+' x'+r.qty+' oleh '+user(r.userId).name,'voucher');
@@ -140,7 +140,7 @@ async function apiHydrate(){
   if(dayChanged)localMidnightVouchers();
   const u=cur(),R={listings:apiFetch('/listings?state=all&lat='+REF.lat+'&lng='+REF.lng,{auth:false})};
   if(u&&u.role==='merchant'){R.mine=apiFetch('/merchant/listings');R.me=apiFetch('/auth/me');R.res=apiFetch('/merchant/reservations')}
-  if(u&&u.role==='admin'){R.merchants=apiFetch('/admin/merchants');R.users=apiFetch('/admin/users');R.res=apiFetch('/admin/reservations');R.activity=apiFetch('/admin/activity')}
+  if(u&&u.role==='admin'){R.merchants=apiFetch('/admin/merchants');R.users=apiFetch('/admin/users');R.res=apiFetch('/admin/reservations');R.activity=apiFetch('/admin/activity');R.finance=apiFetch('/admin/finance')}
   if(u&&u.role==='consumer')R.res=apiFetch('/reservations');
   R.radius=apiFetch(radiusPath(E.radius),{auth:false});
   const keys=Object.keys(R),vals=await Promise.all(keys.map(k=>R[k])),out={},fresh={};keys.forEach((k,i)=>out[k]=vals[i]);
@@ -155,6 +155,7 @@ async function apiHydrate(){
     out.users.items.forEach(x=>upsertUser({id:'u'+x.id,name:x.name,email:x.email,role:x.role,area:x.area||'',active:x.isActive}));
     out.merchants.items.forEach(m=>{upsertMerchant(mapMerchant(m));upsertUser({id:'u'+m.userId,name:m.ownerName,email:m.ownerEmail,role:'merchant'})});
     S.log=out.activity.items.map(a=>({t:dtMin(a.createdAt),text:a.action}));
+    S.finance=out.finance;
   }
   if(out.res){
     let prev=null;

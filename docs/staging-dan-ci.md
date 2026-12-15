@@ -20,8 +20,8 @@ Berjalan otomatis pada push ke `main`, `master`, atau `develop` serta setiap pul
 
 | Job | Isi | Lolos bila |
 | --- | --- | --- |
-| `test` | `npm ci` lalu `npm test` di Node 18 dan 20 dengan MySQL 8 | 124 tes lolos |
-| `api` | Reset database, jalankan API, jalankan koleksi Postman dengan Newman | 67 request, 105 pemeriksaan lolos |
+| `test` | `npm ci` lalu `npm test` di Node 18 dan 20 dengan MySQL 8 | 125 tes lolos |
+| `api` | Reset database, jalankan API, jalankan koleksi Postman dengan Newman | 68 request, 109 pemeriksaan lolos |
 | `docker` | Build image `backend/Dockerfile` (tanpa push) | Image berhasil dibuat |
 
 Laporan Newman (`newman-report.xml`) dan log API diunggah sebagai *artifact* `laporan-newman` pada setiap run.

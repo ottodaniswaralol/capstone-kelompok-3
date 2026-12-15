@@ -22,7 +22,11 @@ async function midnightResetIfNeeded() {
   const result = await tx(async (conn) => {
     const [l] = await conn.query('UPDATE listings SET stock = initial_stock, updated_at = updated_at WHERE stock <> initial_stock');
     const [t] = await conn.query("UPDATE transactions t JOIN vouchers v ON v.id = t.voucher_id SET t.status = 'expired' WHERE t.status = 'reserved' AND v.status = 'active'");
+    const [[fee]] = await conn.query("SELECT COUNT(*) AS n, COALESCE(SUM(r.booking_fee), 0) AS amount FROM vouchers v JOIN reservations r ON r.id = v.reservation_id WHERE v.status = 'active'");
     const [v] = await conn.query("UPDATE vouchers SET status = 'expired' WHERE status = 'active'");
+    if (Number(fee.n) > 0) {
+      await require('../services/activity.service').log(null, 'Reset 00.00: ' + fee.n + ' voucher aktif berakhir, booking fee Rp' + Number(fee.amount).toLocaleString('id-ID') + ' hangus menjadi pendapatan platform', conn);
+    }
     await conn.query("UPDATE app_meta SET v = ? WHERE k = 'last_reset_date'", [today]);
     return { listingsReset: l.affectedRows, vouchersExpired: v.affectedRows, transactionsExpired: t.affectedRows };
   });

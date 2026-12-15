@@ -97,9 +97,13 @@ async function listReservations(req, res) {
   res.json({ items: await reservationService.listAll() });
 }
 
+async function finance(req, res) {
+  res.json(await reservationService.feeSummary());
+}
+
 async function listActivity(req, res) {
   const limit = int(req.query.limit, { min: 1, max: 200 }) || 30;
   res.json({ items: await activity.recent(limit) });
 }
 
-module.exports = { listMerchants, reviewAddress, setStatus, schedulerLogs, listUsers, setUserActive, listReservations, listActivity };
+module.exports = { listMerchants, reviewAddress, setStatus, schedulerLogs, listUsers, setUserActive, listReservations, listActivity, finance };

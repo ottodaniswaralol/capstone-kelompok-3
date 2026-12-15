@@ -53,9 +53,9 @@ Database baru dapat dibuat dengan `npm run db:setup` memakai `database/schema.sq
 - Scheduler juga mengakhiri voucher yang lewat batas berlaku: voucher `expired`, transaksi `expired`, porsi kembali ke stok, booking fee hangus.
 - Explore memakai filter radius server: setiap pilihan radius memanggil `GET /api/listings?lat=&lng=&radius=` (Haversine di SQL); jarak yang tampil juga dari server (`distanceKm`).
 - Admin mengisi koordinat lokasi dari Google Maps saat validasi alamat (`coordinates: "-6.2263, 106.8530"`), dipakai untuk perhitungan jarak.
-- Koleksi Postman diperbarui: 67 request, 105 pemeriksaan (folder 07–09 untuk reservasi, voucher, admin).
+- Koleksi Postman diperbarui: 68 request, 109 pemeriksaan (folder 07–09 untuk reservasi, voucher, admin).
 - Notifikasi di frontend dibentuk dari perubahan status data server saat sinkronisasi (pesanan baru, pickup selesai, voucher kedaluwarsa).
-- Tes: `tests/orders.test.js` (7 tes). Total `npm test`: 124 tes lolos.
+- Tes: `tests/orders.test.js` (7 tes). Total `npm test`: 125 tes lolos.
 
 ## Batas implementasi saat ini
 - Scan QR memakai kamera belum ada; merchant mengetik kode atau menempel isi QR.

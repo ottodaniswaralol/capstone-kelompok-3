@@ -77,6 +77,7 @@ a.get('/users', h(admin.listUsers));
 a.patch('/users/:id/status', h(admin.setUserActive));
 a.get('/reservations', h(admin.listReservations));
 a.get('/activity', h(admin.listActivity));
+a.get('/finance', h(admin.finance));
 router.use('/admin', a);
 
 /* ---- alat demo ---- */

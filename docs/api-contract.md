@@ -1,6 +1,6 @@
 # API Contract ngeWARteg (Minggu 8 – Reservasi & Booking Fee)
 
-Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 124 tes otomatis backend dan 67 request / 105 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
+Kontrak antara frontend dan backend (WBS 1.3.3). Seluruh isi dokumen ini sudah diuji: 125 tes otomatis backend dan 68 request / 109 pemeriksaan pada koleksi Postman (`ngewarteg.postman_collection.json`).
 
 - **Base URL (lokal):** `http://localhost:3000/api`
 - **Format:** JSON (`Content-Type: application/json`), UTF-8
@@ -64,6 +64,7 @@ Semua galat berbentuk sama:
 | PATCH | `/admin/users/:id/status` | admin | Aktif/nonaktif akun (`{isActive}`) | FR-14 |
 | GET | `/admin/reservations` | admin | Semua transaksi | FR-14 |
 | GET | `/admin/activity` | admin | Log aktivitas terbaru | FR-14 |
+| GET | `/admin/finance` | admin | Ringkasan booking fee: pendapatan platform (fee hangus), diteruskan ke merchant, masih ditahan (lihat `docs/keputusan-booking-fee.md`) | FR-14 / US-11 |
 | POST | `/payments/midtrans/notification` | Midtrans webhook | Verifikasi signature, update pembayaran, terbitkan voucher | FR-08/09 |
 | GET | `/merchant/listings` | merchant | Listing milik merchant | FR-05 |
 | POST | `/merchant/listings` | merchant | Tambah listing | FR-05 |

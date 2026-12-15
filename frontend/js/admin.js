@@ -17,9 +17,27 @@ function reactivateMerchant(id){const m=merch(id);if(API.on)return apiGuard(()=>
 function toggleUser(id){if(API.on)return apiToggleUser(id);const u=user(id);u.active=!u.active;logEv('Admin '+(u.active?'mengaktifkan':'menonaktifkan')+' akun '+u.name);save();render()}
 const aItems=[['a:dashboard','Dashboard','🏠'],['a:users','Pengguna','👥'],['a:merchants','Merchant','🏪'],['a:transactions','Transaksi','🧾']];
 function aShell(body){return shell(aItems,'Admin',body,'Administrator<br>ngeWARteg')}
+/* ringkasan booking fee: dari server (mode API) atau dihitung dari data lokal (mode demo) */
+const FEE_POLICY='Booking fee pembeli yang tidak mengambil pesanan (voucher kedaluwarsa atau berakhir pukul 00.00) hangus dan menjadi pendapatan platform. Pada pickup yang berhasil, booking fee adalah bagian harga makanan dan diteruskan ke merchant.';
+function feeSummary(){
+  if(API.on&&S.finance)return S.finance;
+  const sum=st=>{const x=S.res.filter(r=>r.status===st);return {count:x.length,amount:x.reduce((a,r)=>a+(r.fee||0),0)}};
+  const by={};S.res.filter(r=>r.status==='completed').forEach(r=>{const k=r.merchantId;by[k]=by[k]||{merchantName:merch(k).name,count:0,amount:0};by[k].count++;by[k].amount+=r.fee||0});
+  return {platformRevenue:sum('expired'),toMerchant:sum('completed'),held:sum('active'),toMerchantByMerchant:Object.values(by).sort((a,b)=>b.amount-a.amount),policy:FEE_POLICY};
+}
+function feeCard(){
+  const f=feeSummary(),box=(t,x,sub)=>'<div class="card"><span class="muted">'+t+'</span><div class="kpi">'+rp(x.amount)+'</div><span class="muted">'+x.count+' '+sub+'</span></div>';
+  return '<h2 style="margin-bottom:10px">Booking fee</h2><div class="grid g3 admin-kpi-grid" style="margin-bottom:10px">'
+    +box('Pendapatan platform (fee hangus)',f.platformRevenue,'voucher tidak diambil')
+    +box('Diteruskan ke merchant',f.toMerchant,'pickup selesai')
+    +box('Masih ditahan',f.held,'voucher aktif')+'</div>'
+    +(f.toMerchantByMerchant.length?'<div class="card" style="margin-bottom:10px"><b>Titipan booking fee untuk merchant</b>'+f.toMerchantByMerchant.map(m=>'<div class="sumrow"><span>'+esc(m.merchantName)+' · '+m.count+' transaksi</span><b>'+rp(m.amount)+'</b></div>').join('')+'</div>':'')
+    +'<p class="muted" style="margin:0 0 16px">ℹ️ '+esc(f.policy)+'</p>';
+}
 function vADash(){
   const consumers=S.users.filter(u=>u.role==='consumer').length,act=S.merchants.filter(m=>m.status==='active').length,rev=S.merchants.filter(m=>m.status==='review');
   return aShell('<div class="page-head"><div><h1>Dashboard Admin</h1><p>Monitoring pengguna, merchant, listing, dan transaksi.</p></div></div><div class="grid g4 admin-kpi-grid" style="margin-bottom:16px"><div class="card"><span class="muted">Total pembeli</span><div class="kpi">'+consumers+'</div></div><div class="card"><span class="muted">Merchant aktif</span><div class="kpi">'+act+'</div></div><div class="card"><span class="muted">Listing tayang</span><div class="kpi">'+liveList().length+'</div></div><div class="card"><span class="muted">Transaksi</span><div class="kpi">'+S.res.length+'</div></div></div>'
+  +feeCard()
   +'<div class="card" style="margin-bottom:16px"><h2>Menunggu verifikasi ('+rev.length+')</h2>'+(rev.length?rev.map(m=>'<div class="sumrow"><span><b>'+esc(m.name)+'</b> · '+esc(m.address)+'<br>'+addrStatusLabel(m)+'</span><span><button class="soft" onclick="openAddressReview(\''+m.id+'\')">Cek alamat</button> <button class="okbtn" '+(m.addressStatus==='verified'?'':'disabled')+' onclick="approveMerchant(\''+m.id+'\')">Setujui</button> <button class="danger" onclick="rejectMerchant(\''+m.id+'\')">Tolak</button></span></div>').join(''):'<p class="muted">Tidak ada merchant yang menunggu verifikasi.</p>')+'</div>'
   +'<h2 style="margin-bottom:10px">Aktivitas terbaru</h2><div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Aktivitas</th></tr></thead><tbody>'+S.log.slice(0,8).map(x=>'<tr><td>'+T(x.t)+'</td><td>'+esc(x.text)+'</td></tr>').join('')+'</tbody></table></div>');
 }

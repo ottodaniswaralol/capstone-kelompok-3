@@ -237,7 +237,7 @@ async function expireVouchers() {
       await conn.query("UPDATE transactions SET status = 'expired' WHERE voucher_id = ? AND status = 'reserved'", [v.id]);
       await conn.query('UPDATE listings SET stock = stock + ? WHERE id = ?', [v.qty, v.listing_id]);
       await listingService.recomputeOne(v.listing_id, conn);
-      await activity.log(null, 'Voucher ' + v.code + ' kedaluwarsa (tidak diambil), ' + v.qty + ' porsi kembali ke stok', conn);
+      await activity.log(null, 'Voucher ' + v.code + ' kedaluwarsa (tidak diambil): booking fee hangus menjadi pendapatan platform, ' + v.qty + ' porsi kembali ke stok', conn);
       return true;
     });
     if (done) expired += 1;
@@ -264,10 +264,38 @@ async function rate(userId, id, score, feedback) {
 }
 
 /* ---------- admin ---------- */
+/**
+ * Ringkasan booking fee (keputusan tim: fee pembeli yang tidak datang hangus menjadi pendapatan platform).
+ * - forfeited : voucher kedaluwarsa (tidak diambil / reset 00.00) -> pendapatan platform
+ * - toMerchant: pickup selesai -> fee adalah bagian harga makanan, diteruskan ke merchant
+ * - held      : voucher masih aktif -> ditahan sampai pickup atau kedaluwarsa
+ */
+async function feeSummary() {
+  const rows = await query(
+    `SELECT t.status, COUNT(*) AS n, COALESCE(SUM(r.booking_fee), 0) AS amount
+     FROM reservations r JOIN vouchers v ON v.reservation_id = r.id JOIN transactions t ON t.voucher_id = v.id
+     WHERE r.payment_status = 'paid' GROUP BY t.status`);
+  const by = Object.fromEntries(rows.map((x) => [x.status, { count: Number(x.n), amount: Number(x.amount) }]));
+  const zero = { count: 0, amount: 0 };
+  const perMerchant = await query(
+    `SELECT m.id AS merchantId, m.name AS merchantName, COUNT(*) AS count, COALESCE(SUM(r.booking_fee), 0) AS amount
+     FROM reservations r JOIN listings l ON l.id = r.listing_id JOIN merchants m ON m.id = l.merchant_id
+     JOIN vouchers v ON v.reservation_id = r.id JOIN transactions t ON t.voucher_id = v.id
+     WHERE r.payment_status = 'paid' AND t.status = 'completed'
+     GROUP BY m.id, m.name ORDER BY amount DESC`);
+  return {
+    platformRevenue: by.expired || zero,
+    toMerchant: by.completed || zero,
+    held: by.reserved || zero,
+    toMerchantByMerchant: perMerchant.map((x) => ({ ...x, count: Number(x.count), amount: Number(x.amount) })),
+    policy: 'Booking fee pembeli yang tidak mengambil pesanan (voucher kedaluwarsa atau berakhir pukul 00.00) hangus dan menjadi pendapatan platform. Pada pickup yang berhasil, booking fee adalah bagian harga makanan dan diteruskan ke merchant.',
+  };
+}
+
 async function listAll() {
   const rows = await query(VIEW + ' ORDER BY r.id DESC LIMIT 500');
   return rows.map(forOthers);
 }
 
 module.exports = { createReservation, releaseReservation, handleNotification, applyPaymentStatus, checkMine, expirePendingReservations, listMine, getMine, voucherValidUntil,
-  listForMerchant, checkVoucher, redeemVoucher, expireVouchers, rate, listAll };
+  listForMerchant, checkVoucher, redeemVoucher, expireVouchers, rate, listAll, feeSummary };

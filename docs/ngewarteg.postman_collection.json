@@ -3141,6 +3141,48 @@
           ]
         },
         {
+          "name": "Ringkasan booking fee (fee hangus = pendapatan platform)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/finance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "finance"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\",()=>pm.response.to.have.status(200));",
+                  "const f=pm.response.json();",
+                  "pm.test(\"tiga kelompok dana\",()=>[\"platformRevenue\",\"toMerchant\",\"held\"].forEach(k=>{pm.expect(f[k].count).to.be.a(\"number\");pm.expect(f[k].amount).to.be.a(\"number\")}));",
+                  "pm.test(\"kebijakan tercantum\",()=>pm.expect(f.policy).to.include(\"pendapatan platform\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Pembeli tidak boleh melihat pengguna (403)",
           "request": {
             "method": "GET",
