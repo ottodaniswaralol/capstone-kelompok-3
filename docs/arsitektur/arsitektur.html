@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Diagram Arsitektur ngeWARteg</title>
+<!--
+  Diagram arsitektur sistem ngeWARteg (revisi T-06).
+  Sumber tunggal: ubah berkas ini lalu jalankan `node docs/arsitektur/render.js` untuk membuat arsitektur.png.
+  Tanda ★ = komponen yang dijadikan eksplisit pada revisi T-06 (scheduler, payment, QR, peta).
+-->
+<style>
+  :root{--ink:#16243a;--muted:#4b5a6e;--line:#c9d3df}
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;font-family:'Liberation Sans','DejaVu Sans',Arial,sans-serif;color:var(--ink)}
+  .page{width:1700px;padding:26px 30px 24px}
+  h1{margin:0 0 4px;text-align:center;font-size:40px;letter-spacing:.3px}
+  .sub{text-align:center;color:var(--muted);font-size:17px;margin-bottom:18px}
+  .wrap{display:grid;grid-template-columns:1fr 150px 150px;gap:12px}
+  .layers{display:grid;gap:0}
+  .layer{display:grid;grid-template-columns:178px 1fr;gap:12px;align-items:stretch}
+  .lab{border-radius:10px;padding:14px 14px;font-weight:700;font-size:19px;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+  .lab small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:6px;line-height:1.3}
+  .body{border:2px solid;border-radius:12px;padding:12px;display:grid;gap:10px}
+  .box{background:#fff;border:1.6px solid;border-radius:9px;padding:9px 11px;font-size:14px;line-height:1.35}
+  .box b{display:block;font-size:15.5px;margin-bottom:3px}
+  .box ul{margin:2px 0 0;padding-left:16px}.box li{margin:1px 0}
+  .new{position:relative}
+  .new::after{content:'★';position:absolute;top:4px;right:7px;color:#c2410c;font-size:15px}
+  .arrow{height:30px;display:grid;grid-template-columns:178px 1fr;gap:12px;align-items:center}
+  .arrow div:last-child{display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:var(--muted)}
+  .arrow svg{flex:none}
+  .side{border:2px solid;border-radius:12px;padding:12px 10px;font-size:13px;line-height:1.35;display:flex;flex-direction:column;gap:8px}
+  .side h3{margin:0;text-align:center;font-size:17px}
+  .side .item{background:#fff;border:1.4px solid;border-radius:8px;padding:7px 8px}
+  .side .item b{display:block;font-size:13.5px}
+  .legend{margin-top:12px;display:flex;gap:26px;font-size:13.5px;color:var(--muted);flex-wrap:wrap}
+  /* warna lapisan */
+  .l1 .lab{background:#e3f6ea}.l1 .body{border-color:#5fc489;background:#eefbf2}.l1 .box{border-color:#5fc489}
+  .l2 .lab{background:#fdeee0}.l2 .body{border-color:#f0a35e;background:#fff6ee}.l2 .box{border-color:#f0a35e}
+  .l3 .lab{background:#e8f6ec}.l3 .body{border-color:#4fb06d;background:#f1faf3}.l3 .box{border-color:#4fb06d}
+  .l4 .lab{background:#e3effb}.l4 .body{border-color:#6aa6e3;background:#eef5fd}.l4 .box{border-color:#6aa6e3}
+  .l5 .lab{background:#ece9fb}.l5 .body{border-color:#9486e0;background:#f4f2fd}.l5 .box{border-color:#9486e0}
+  .l6 .lab{background:#dff4f6}.l6 .body{border-color:#4bb7c4;background:#eefafb}.l6 .box{border-color:#4bb7c4}
+  .g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+  .s1{border-color:#f08a8a;background:#fdeeee}.s1 .item{border-color:#f08a8a}
+  .s2{border-color:#a48be0;background:#f3effc}.s2 .item{border-color:#a48be0}
+  .s3{border-color:#e5a63b;background:#fff7e6}.s3 .item{border-color:#e5a63b}
+  .tag{display:inline-block;font-size:11.5px;background:#eef2f7;border-radius:5px;padding:1px 6px;margin:2px 2px 0 0;color:#334}
+</style>
+</head>
+<body>
+<div class="page" id="diagram">
+  <h1>Diagram Arsitektur Sistem ngeWARteg</h1>
+  <div class="sub">Platform Voucher Diskon Makanan Sisa Warteg dan UMKM Makanan Rumahan · revisi T-06 (sesuai implementasi)</div>
+
+  <div class="wrap">
+    <div class="layers">
+
+      <div class="layer l1">
+        <div class="lab">Antarmuka Pengguna<small>Peramban desktop &amp; HP (responsif)</small></div>
+        <div class="body g4">
+          <div class="box"><b>Pembeli</b>Mencari makanan surplus di sekitar, reservasi, membayar booking fee, mengambil makanan</div>
+          <div class="box"><b>Merchant (warteg/UMKM)</b>Mengelola listing &amp; foto makanan, memvalidasi voucher saat pickup</div>
+          <div class="box"><b>Admin</b>Memverifikasi merchant, mengelola pengguna, memantau transaksi &amp; booking fee</div>
+          <div class="box"><b>Akses</b>HTTPS lewat browser; tanpa instalasi aplikasi; teks besar &amp; tata letak HP</div>
+        </div>
+      </div>
+
+      <div class="arrow"><div></div><div><svg width="18" height="22"><path d="M9 0v15M3 10l6 8 6-8" stroke="#3a7d57" stroke-width="2.4" fill="none"/></svg>halaman statis (HTML, CSS, JavaScript) dari Netlify</div></div>
+
+      <div class="layer l2">
+        <div class="lab">Lapisan Tampilan<small>Frontend vanilla JS, 17 modul · Netlify</small></div>
+        <div class="body g4">
+          <div class="box new"><b>Halaman Pembeli</b><ul><li>Explore + <b style="display:inline">peta radius</b> 3/5/10 km</li><li>Detail, porsi, popup <b style="display:inline">Midtrans Snap</b></li><li>Voucher kode + <b style="display:inline">QR</b>, riwayat, rating</li></ul></div>
+          <div class="box new"><b>Halaman Merchant</b><ul><li>Kelola listing, stok, unggah foto</li><li>Validasi voucher: kode / isi <b style="display:inline">QR</b></li><li>Daftar pesanan &amp; transaksi</li></ul></div>
+          <div class="box"><b>Halaman Admin</b><ul><li>Verifikasi alamat + koordinat (Google Maps)</li><li>Pengguna, transaksi, log aktivitas</li><li>Ringkasan booking fee</li></ul></div>
+          <div class="box"><b>Klien API (api.js)</b><ul><li>REST/JSON + token JWT</li><li>Sinkronisasi berkala &amp; notifikasi</li><li>Mode demo lokal bila server tidak tersedia</li></ul></div>
+        </div>
+      </div>
+
+      <div class="arrow"><div></div><div><svg width="18" height="22"><path d="M9 0v15M3 10l6 8 6-8" stroke="#3a7d57" stroke-width="2.4" fill="none"/></svg>HTTPS · REST API <code>/api/*</code> · JSON · Authorization: Bearer JWT</div></div>
+
+      <div class="layer l3">
+        <div class="lab">Lapisan Bisnis<small>Backend Node.js 20 + Express · Railway</small></div>
+        <div class="body g4">
+          <div class="box"><b>Autentikasi &amp; Profil</b>Login/registrasi 3 peran, profil usaha, ganti kata sandi</div>
+          <div class="box"><b>Listing &amp; Foto</b>CRUD listing, stok, jeda/habis, foto PNG/JPEG (cek isi file)</div>
+          <div class="box new"><b>Pencarian Lokasi</b>Filter radius &amp; urut terdekat dengan rumus <i>Haversine</i> di SQL</div>
+          <div class="box new"><b>Reservasi &amp; Pembayaran</b>Tahan stok, booking fee Rp2.000 via Midtrans, verifikasi webhook SHA-512, batas bayar 15 menit</div>
+          <div class="box new"><b>Voucher &amp; Validasi</b>Kode unik NWT-… + QR, berlaku 30 menit, sekali pakai, cek pemilik merchant</div>
+          <div class="box"><b>Rating</b>Satu rating 1–5 per transaksi selesai</div>
+          <div class="box"><b>Admin &amp; Keuangan</b>Verifikasi merchant, status pengguna, laporan booking fee (hangus → platform)</div>
+          <div class="box new"><b>Scheduler (tiap 5 menit)</b>Hitung diskon 20/30/40/50%, batalkan reservasi belum bayar, akhiri voucher kedaluwarsa, reset stok 00.00 · retry 3×</div>
+        </div>
+      </div>
+
+      <div class="arrow"><div></div><div><svg width="18" height="22"><path d="M9 0v15M3 10l6 8 6-8" stroke="#3a7d57" stroke-width="2.4" fill="none"/></svg>routes → controllers → services</div></div>
+
+      <div class="layer l4">
+        <div class="lab">Lapisan Data<small>mysql2 (connection pool)</small></div>
+        <div class="body g3">
+          <div class="box"><b>Akses data aman</b>Query berparameter (<code>?</code>) untuk mencegah SQL injection; validasi input di server</div>
+          <div class="box"><b>Konsistensi transaksi</b><code>SELECT … FOR UPDATE</code> saat reservasi &amp; validasi voucher agar stok/voucher tidak terpakai ganda</div>
+          <div class="box"><b>Migrasi otomatis</b><code>setup-db.js</code> membuat tabel, data awal, dan kolom baru saat backend menyala</div>
+        </div>
+      </div>
+
+      <div class="arrow"><div></div><div><svg width="18" height="22"><path d="M9 0v15M3 10l6 8 6-8" stroke="#3a7d57" stroke-width="2.4" fill="none"/></svg>TCP 3306 (jaringan privat Railway)</div></div>
+
+      <div class="layer l5">
+        <div class="lab">Basis Data<small>MySQL 8 · Railway · 11 tabel (lihat ERD)</small></div>
+        <div class="body g4">
+          <div class="box"><b>Pengguna &amp; Merchant</b><span class="tag">users</span><span class="tag">merchants</span></div>
+          <div class="box"><b>Makanan</b><span class="tag">listings</span><span class="tag">listing_images</span></div>
+          <div class="box"><b>Reservasi &amp; Voucher</b><span class="tag">reservations</span><span class="tag">vouchers</span><span class="tag">transactions</span><span class="tag">ratings</span></div>
+          <div class="box"><b>Log &amp; Sistem</b><span class="tag">activity_logs</span><span class="tag">scheduler_logs</span><span class="tag">app_meta</span></div>
+        </div>
+      </div>
+
+      <div class="arrow"><div></div><div><svg width="18" height="22"><path d="M9 0v15M3 10l6 8 6-8" stroke="#3a7d57" stroke-width="2.4" fill="none"/></svg>dijalankan di</div></div>
+
+      <div class="layer l6">
+        <div class="lab">Lingkungan Eksekusi &amp; DevOps</div>
+        <div class="body g4">
+          <div class="box"><b>Netlify</b>Hosting frontend statis, deploy otomatis dari GitHub <code>main</code></div>
+          <div class="box"><b>Railway</b>Container Docker (Node 20) untuk API + scheduler; MySQL terkelola; variabel rahasia</div>
+          <div class="box"><b>GitHub + Actions (CI)</b>Pull request; tes otomatis, Newman (Postman), build Docker, cek ERD</div>
+          <div class="box"><b>Staging lokal</b>Docker Compose: Nginx + API + MySQL untuk uji sebelum rilis</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side s1">
+      <h3>Kontrol Akses</h3>
+      <div class="item"><b>JWT</b>berlaku 8 jam</div>
+      <div class="item"><b>Peran</b>pembeli, merchant, admin di setiap endpoint</div>
+      <div class="item"><b>bcrypt</b>hash kata sandi</div>
+      <div class="item"><b>Rate limit</b>30/menit untuk login &amp; registrasi</div>
+      <div class="item"><b>Helmet + CORS</b>header keamanan, asal frontend dibatasi</div>
+      <div class="item"><b>Secret</b>di variabel lingkungan Railway, tidak di repo</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="side s2" style="flex:1">
+        <h3>Catatan &amp; Log</h3>
+        <div class="item"><b>activity_logs</b>reservasi, bayar, pickup, rating, aksi admin</div>
+        <div class="item"><b>scheduler_logs</b>setiap putaran diskon &amp; retry</div>
+        <div class="item"><b>Error handler</b>pesan aman ke pengguna; detail di log Railway</div>
+      </div>
+      <div class="side s3 new" style="flex:1.25">
+        <h3>Layanan Eksternal</h3>
+        <div class="item"><b>Midtrans Snap (Sandbox)</b>popup bayar di browser; Snap API buat transaksi; Core API cek status</div>
+        <div class="item"><b>Webhook Midtrans</b>notifikasi status bayar ke <code style="font-size:11.5px;word-break:break-all">/api/payments/midtrans/notification</code></div>
+        <div class="item"><b>Google Maps</b>admin mengecek alamat &amp; menyalin koordinat</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <span><b style="color:#c2410c">★</b> diperjelas pada revisi T-06: scheduler, pembayaran (Midtrans), QR voucher, peta radius</span>
+    <span>Arah panah: alur permintaan dari pengguna ke penyimpanan</span>
+  </div>
+</div>
+</body>
+</html>

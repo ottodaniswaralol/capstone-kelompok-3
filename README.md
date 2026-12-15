@@ -101,7 +101,7 @@ Semua alur utama sudah memakai server:
 - Admin: verifikasi alamat (termasuk koordinat dari Google Maps) dan akun merchant, kelola status pengguna, monitoring transaksi, log aktivitas.
 - Scheduler: diskon tiap 5 menit, pembatalan reservasi yang tidak dibayar dalam 15 menit, voucher kedaluwarsa setelah 30 menit (porsi kembali ke stok), reset stok tengah malam.
 
-Belum: scan QR memakai kamera (merchant mengetik kode atau menempel isi QR) dan notifikasi push/email. Detail endpoint di `docs/api-contract.md`, alur pembayaran di `docs/implementasi-minggu-8-reservasi.md`, aturan booking fee no-show di `docs/keputusan-booking-fee.md`, deploy di `docs/deploy-railway-netlify.md`.
+Belum: scan QR memakai kamera (merchant mengetik kode atau menempel isi QR) dan notifikasi push/email. Detail endpoint di `docs/api-contract.md`, alur pembayaran di `docs/implementasi-minggu-8-reservasi.md`, aturan booking fee no-show di `docs/keputusan-booking-fee.md`, ERD di `docs/erd/` (dibuat otomatis dari `database/schema.sql`), diagram arsitektur di `docs/arsitektur/`, alur pull request di `docs/alur-pull-request.md`, deploy di `docs/deploy-railway-netlify.md`.
 
 ## Konfigurasi Midtrans Sandbox (Minggu 8)
 Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_CLIENT_KEY` pada `backend/.env` menggunakan kredensial Sandbox. Jangan commit file `.env`. Untuk database yang sudah ada, backup dahulu lalu jalankan `database/migrations/001_reservations_payment.sql` satu kali. Database baru dibuat melalui `npm run db:setup` sudah menggunakan skema terbaru.
