@@ -23,3 +23,18 @@ async function init(){
   bootCommon();startApiPolling();
 }
 init();
+
+/* ===== QA Accessibility Fix: Close Modal with Escape & Backdrop Click ===== */
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && typeof closeModal === 'function') {
+    var modalEl = document.getElementById('modal');
+    if (modalEl && modalEl.innerHTML.trim() !== '') {
+      closeModal();
+    }
+  }
+});
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.classList && e.target.classList.contains('overlay') && typeof closeModal === 'function') {
+    closeModal();
+  }
+});
